@@ -74,6 +74,14 @@ and the sampler must not propose them.
 `transform` is exported by both DataFrames and TransformVariables; in a notebook
 write `TransformVariables.transform(t, x)`.
 
+## Quadratic approximation
+
+CmdStan.jl's `quap(model; data, init)` becomes `dhmc_quap(model, t; init)`: the
+same model and transformation as for `dhmc_sample`. The mode is that of the
+posterior of the parameters themselves (no Jacobian), as in rethinking's
+`quap()`; the covariance is the inverse negative Hessian there. CmdStan.jl's
+`quap` estimates the covariance from Laplace draws, so its sds differ a little.
+
 ## Model comparison (PSIS, WAIC)
 
 A Stan program for `compare_models` computes `log_lik` in `generated quantities`. In Julia,

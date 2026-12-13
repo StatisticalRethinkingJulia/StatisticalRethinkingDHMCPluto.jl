@@ -9,7 +9,7 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 03 Sampling the imaginary | [x] no Stan models; adds the chapter 2 posterior sampled with DynamicHMC |
 | 04.1 Why normal distributions are normal | [x] no models; ported unchanged |
 | 04.2 A language for describing models | [x] m1.1; rewritten as the introduction to writing a DynamicHMC.jl model |
-| 04.3 Gaussian model of height | [x] m4.1; [ ] the rest of the CmdStan notebook (written before the notebooks were followed one by one) |
+| 04.3 Gaussian model of height | [x] m4.1, m4.1 without bounds on mu, m4.2 (narrow prior); quadratic approximation with `dhmc_quap` |
 | 04.4 Linear prediction | [x] m4.3a/b/c, m4.3, m4.3 with `log_b` |
 | 04.5 Curves from lines | [ ] |
 | 05.1 - 05.3 | [ ] |
