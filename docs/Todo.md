@@ -5,7 +5,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | Chapter | Status |
 |:--|:--|
 | 00 Preface | [x] m0.0 |
-| 02, 03 | [ ] (no or few models) |
+| 02 Small worlds and large world | [x] m2.1; the quadratic approximation is computed in the notebook (`quap1`) |
+| 03 | [ ] |
 | 04.3 Gaussian model of height | [x] m4.1 |
 | 04.4 Linear prediction | [x] m4.3a/b/c, m4.3, m4.3 with `log_b` |
 | 04.5 Curves from lines | [ ] |
@@ -22,4 +23,5 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 
 ## Differences from the CmdStan notebooks
 
+* Chapter 2 computes the quadratic approximation of its one-parameter model directly: the mode with Optim.jl and the curvature at the mode (`quap1`). It gives the book's sd (0.16); CmdStan.jl's `quap` gives 0.15, as its Laplace approximation is Normal on the logit scale of `p`.
 * `quap()` has no DynamicHMC counterpart. Where a CmdStan notebook uses the quadratic approximation, the translation samples with NUTS; `vcov` becomes the covariance of the draws.

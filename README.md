@@ -50,6 +50,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 ## Notebooks
 
 * `notebooks/SR2/00-Preface.jl`: m0.0, the regression of stopping distance on speed (with GLM.jl for comparison).
+* `notebooks/SR2/02-Small Worlds and Large World.jl`: m2.1, the globe tossing model, with its quadratic approximation.
 * `notebooks/SR2/04.3-Gaussian model of height.jl`: m4.1.
 * `notebooks/SR2/04.4-Linear prediction.jl`: the priors m4.3a/b/c, m4.3, m4.3 with `log_b`, and m4.3 on the first N people.
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.

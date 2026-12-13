@@ -31,6 +31,12 @@ StatisticalRethinkingDHMCPlutoSupport. They work on the scale of the linear pred
 use `logpdf(Binomial(n, logistic(eta)), k)` instead: during warmup `logistic(eta)` can
 round to exactly 1 and `Binomial` then throws an error.
 
+When a probability parameter is passed to a distribution directly, as in
+`logpdf(Binomial(n, p), k)` with `p` from `as𝕀`, warmup can round `p` to exactly 0 or 1;
+the automatic differentiation then makes `Binomial`'s argument check fail. Use
+`Binomial(n, p; check_args = false)`: the log density is `-Inf` there and the step is
+rejected, as in Stan.
+
 Index parameter vectors per observation, as in `a[actor[i]] + b[treatment[i]]`, in a
 loop. When every observation has the same linear predictor (m11.13), sum over the counts
 of each outcome instead of over the observations. When the predictor differs per
