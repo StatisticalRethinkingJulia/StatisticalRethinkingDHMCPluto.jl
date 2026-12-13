@@ -55,7 +55,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/04.1-Why normal distributions are normal.jl`: no models.
 * `notebooks/SR2/04.2-A language for describing models.jl`: how a Stan program becomes a DynamicHMC.jl model (m1.1, N globe tossing experiments).
 * `notebooks/SR2/04.3-Gaussian model of height.jl`: m4.1 and m4.2, sampled with NUTS and fitted with the quadratic approximation (`dhmc_quap`).
-* `notebooks/SR2/04.4-Linear prediction.jl`: the priors m4.3a/b/c, m4.3, m4.3 with `log_b`, and m4.3 on the first N people.
+* `notebooks/SR2/04.4-Linear prediction.jl`: prior predictive simulation, m4.3 fitted with the quadratic approximation and NUTS, `link` and `simulate`.
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
