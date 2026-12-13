@@ -4,7 +4,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 
 | Chapter | Status |
 |:--|:--|
-| 00, 02, 03 | to do (no or few models) |
+| 00 Preface | [x] m0.0 |
+| 02, 03 | [ ] (no or few models) |
 | 04.3 Gaussian model of height | [x] m4.1 |
 | 04.4 Linear prediction | [x] m4.3a/b/c, m4.3, m4.3 with `log_b` |
 | 04.5 Curves from lines | [ ] |
