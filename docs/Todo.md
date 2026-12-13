@@ -6,7 +6,7 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 |:--|:--|
 | 00 Preface | [x] m0.0 |
 | 02 Small worlds and large world | [x] m2.1; the quadratic approximation is computed in the notebook (`quap1`) |
-| 03 | [ ] |
+| 03 Sampling the imaginary | [x] no Stan models; adds the chapter 2 posterior sampled with DynamicHMC |
 | 04.3 Gaussian model of height | [x] m4.1 |
 | 04.4 Linear prediction | [x] m4.3a/b/c, m4.3, m4.3 with `log_b` |
 | 04.5 Curves from lines | [ ] |
