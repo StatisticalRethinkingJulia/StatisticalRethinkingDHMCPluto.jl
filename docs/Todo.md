@@ -12,7 +12,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 04.3 Gaussian model of height | [x] m4.1, m4.1 without bounds on mu, m4.2 (narrow prior); quadratic approximation with `dhmc_quap` |
 | 04.4 Linear prediction | [x] prior simulations m4.3a/b/c, m4.3, m4.3 with log_b, refits on N people, link/simulate; quadratic approximation with `dhmc_quap` and NUTS |
 | 04.5 Curves from lines | [x] linear, m4.5, m4.6 (quadratic approximation and NUTS); splines m4.7, m4.7alt |
-| 05.1 - 05.3 | [ ] |
+| 05.1 Spurious associations | [x] m5.0 - m5.5, m5.5a/b with one `Regression` model; m5.3_A written out |
+| 05.2 - 05.3 | [ ] |
 | 06.1 - 06.4 | [ ] |
 | 07.1 - 07.4 | [ ] (needs `pointwise_loglik` for PSIS/WAIC) |
 | 08 | [ ] |

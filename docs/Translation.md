@@ -74,6 +74,18 @@ and the sampler must not propose them.
 `transform` is exported by both DataFrames and TransformVariables; in a notebook
 write `TransformVariables.transform(t, x)`.
 
+## Families of models
+
+When several Stan models of a notebook differ only in their predictors, one
+struct can serve them all; see `Regression` in the 05.1 notebook. Its
+predictors are a NamedTuple keyed by the name of their slope, and a function
+builds the matching transformation:
+
+```julia
+transformation(m::Regression) =
+    as(NamedTuple{(:a, keys(m.x)..., :sigma)}((asℝ, map(_ -> asℝ, values(m.x))..., asℝ₊)))
+```
+
 ## Quadratic approximation
 
 CmdStan.jl's `quap(model; data, init)` becomes `dhmc_quap(model, t; init)`: the
