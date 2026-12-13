@@ -1,0 +1,74 @@
+# StatisticalRethinkingDHMCPluto.jl
+
+## Purpose
+
+As stated many times by the author in his [online lectures](https://www.youtube.com/watch?v=ENxTrFf9a7c&list=PLDcUM9US4XdNM4Edgs7weiyIguLSToZRI), StatisticalRethinking is a hands-on course. This project is intended to assist with the hands-on aspect of learning the key ideas in StatisticalRethinking.
+
+StatisticalRethinkingDHMCPluto is a Julia project that uses Pluto notebooks for this purpose. Each notebook demonstrates Julia versions of `code snippets` and `mcmc models` contained in the R package "rethinking" associated with the book [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath.
+
+The models are translations of the Stan models in [StatisticalRethinkingCmdStanPluto](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) to [DynamicHMC.jl](https://github.com/tpapp/DynamicHMC.jl). Each translated notebook shows the Stan model, its DynamicHMC version and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to DynamicHMC is described in [docs/Translation.md](docs/Translation.md).
+
+Support functions, the DynamicHMC helpers (`dhmc_sample`, `posterior_df`, `pointwise_loglik`, …) and the "rethinking" datasets come from [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl). Plots use (Cairo)Makie.jl; model comparison (PSIS and WAIC) uses PSIS.jl.
+
+## Usage
+
+The notebooks need:
+
+* Julia 1.11 or later.
+* For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
+
+1. Clone this project and StatisticalRethinkingDHMCPlutoSupport into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl.git StatisticalRethinkingDHMCPlutoSupport
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPluto.jl.git StatisticalRethinkingDHMCPluto
+$ cd StatisticalRethinkingDHMCPluto
+$ julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
+
+2. Start a Pluto notebook server from an environment that includes `Pluto`:
+
+```
+$ cd notebooks
+$ julia
+
+julia> using Pluto
+julia> Pluto.run()
+```
+
+3. A Pluto page opens in your browser. Select a notebook in the `open a file` entry box, e.g. type `./`, then select a notebook collection and a notebook.
+
+## Using Pluto's package management (or not!)
+
+The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
+
+## Usage details
+
+The "rethinking" data files the notebooks use are stored in StatisticalRethinkingDHMCPlutoSupport and can be accessed via `sr_datadir(...)`.
+
+## Notebooks
+
+* `notebooks/SR2/04.3-Gaussian model of height.jl`: m4.1.
+* `notebooks/SR2/04.4-Linear prediction.jl`: the priors m4.3a/b/c, m4.3, m4.3 with `log_b`, and m4.3 on the first N people.
+* `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
+
+Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
+
+Any feedback is appreciated. Please open an issue if you have questions or suggestions.
+
+## Testing
+
+`test/runtests.jl` runs every notebook, each in its own Julia process, and records one test per notebook:
+
+```
+$ julia --project=. test/runtests.jl
+```
+
+`SRP_NOTEBOOKS` (run only notebooks whose path contains this text), `SRP_NTASKS` (notebooks run at once, default 4) and `SRP_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. The tests of the DynamicHMC helpers are in StatisticalRethinkingDHMCPlutoSupport.jl.
+
+## Acknowledgements
+
+Of course, without the excellent textbook by Richard McElreath, this project would not have been possible. The author has also been supportive of this work and gave permission to use the datasets.
+
+This repository and format is influenced by previous versions of StatisticalRethinking.jl, work by Karajan, Max Lapan and many other contributors.
