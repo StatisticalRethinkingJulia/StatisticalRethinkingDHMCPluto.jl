@@ -137,3 +137,7 @@ matrix that `compare_models`, `psisloo` and `waic` take in place of a Stan fit:
 ```julia
 compare_models("m11.9" => ll11_9, "m11.10" => ll11_10; criterion = :PSIS)
 ```
+
+For a quadratic approximation (rethinking's `WAIC` and `PSIS` of a `quap` fit),
+`pointwise_loglik(θ -> loglik_terms(m, θ), q; rng)` evaluates the same function
+for 4000 draws of `dhmc_quap` result `q` (chapter 8).

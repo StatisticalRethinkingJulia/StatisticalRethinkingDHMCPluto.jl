@@ -4,12 +4,6 @@
 using Markdown
 using InteractiveUtils
 
-# ╔═╡ 43a9a7ad-979c-597d-8672-d7015b56b9ec
-md" ## 7.4 - Predicting predictive accuracy and 7.5 - Model comparison (DynamicHMC)."
-
-# ╔═╡ e0d9f2d6-a184-5468-b9a9-aabbe55445b1
-md" ##### Used packages in this notebook."
-
 # ╔═╡ a6b18f00-2604-564c-8380-c1ac33f12867
 using Pkg
 
@@ -25,6 +19,12 @@ begin
 	using StatisticalRethinkingDHMCPlutoSupport
 	import StatsFuns: logsumexp
 end
+
+# ╔═╡ 43a9a7ad-979c-597d-8672-d7015b56b9ec
+md" ## 7.4 - Predicting predictive accuracy and 7.5 - Model comparison (DynamicHMC)."
+
+# ╔═╡ e0d9f2d6-a184-5468-b9a9-aabbe55445b1
+md" ##### Used packages in this notebook."
 
 # ╔═╡ f0e19626-c93d-5d02-857c-bf7396602c8f
 md" ##### Set page layout for notebook."
@@ -262,27 +262,6 @@ generated quantities {
 ```
 """
 
-# ╔═╡ 703daf5b-4c55-5fdb-8e47-3f7c1e63f441
-begin
-	struct M6_7
-		h0::Vector{Float64}
-		h1::Vector{Float64}
-		treatment::Vector{Float64}
-		fungus::Vector{Float64}
-	end
-
-	function (m::M6_7)(θ)
-		(; a, bt, bf, sigma) = θ
-		lp = logpdf(LogNormal(0, 0.2), a) + logpdf(Normal(0, 0.5), bt) + logpdf(Normal(0, 0.5), bf) +
-			logpdf(Exponential(1), sigma)
-		lp + sum(loglik_terms(m, θ))
-	end
-
-	loglik_terms(m::M6_7, θ) =
-		logpdf.(Normal.(m.h0 .* (θ.a .+ θ.bt .* m.treatment .+ θ.bf .* m.fungus), θ.sigma), m.h1)
-	t6_7 = as((a = asℝ₊, bt = asℝ, bf = asℝ, sigma = asℝ₊))
-end;
-
 # ╔═╡ 57b5519f-7db2-5f3d-8bfc-7d71aa1c10d3
 md"""
 The Stan model `stan6_8` of the CmdStan notebook:
@@ -332,6 +311,27 @@ begin
 
 	loglik_terms(m::M6_8, θ) = logpdf.(Normal.(m.h0 .* (θ.a .+ θ.bt .* m.treatment), θ.sigma), m.h1)
 	t6_8 = as((a = asℝ₊, bt = asℝ, sigma = asℝ₊))
+end;
+
+# ╔═╡ 703daf5b-4c55-5fdb-8e47-3f7c1e63f441
+begin
+	struct M6_7
+		h0::Vector{Float64}
+		h1::Vector{Float64}
+		treatment::Vector{Float64}
+		fungus::Vector{Float64}
+	end
+
+	function (m::M6_7)(θ)
+		(; a, bt, bf, sigma) = θ
+		lp = logpdf(LogNormal(0, 0.2), a) + logpdf(Normal(0, 0.5), bt) + logpdf(Normal(0, 0.5), bf) +
+			logpdf(Exponential(1), sigma)
+		lp + sum(loglik_terms(m, θ))
+	end
+
+	loglik_terms(m::M6_7, θ) =
+		logpdf.(Normal.(m.h0 .* (θ.a .+ θ.bt .* m.treatment .+ θ.bf .* m.fungus), θ.sigma), m.h1)
+	t6_7 = as((a = asℝ₊, bt = asℝ, bf = asℝ, sigma = asℝ₊))
 end;
 
 # ╔═╡ 58f2b0f5-7989-594a-b899-5b26dd21a9fa
