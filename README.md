@@ -60,6 +60,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/05.1-Spurious associations.jl`: ten Gaussian regressions of the waffle divorce data, using `Regression` from the support package, and m5.3_A for the counterfactual plots.
 * `notebooks/SR2/05.2-Masked relationships.jl`: the milk regressions m5.5 - m5.7, and m5.7_A for the counterfactual plots.
 * `notebooks/SR2/05.3-Categorical variables.jl`: index variables (m5.8, m5.9, m5.10).
+* `notebooks/SR2/06.1-Multicollinearity.jl`: selection distortion (m6.0), the leg models m6.1 and m6.2, and the multicollinear milk models m6.3 - m6.5.
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
