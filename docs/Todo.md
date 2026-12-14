@@ -30,7 +30,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 10 Big entropy and the generalized linear model | [x] no models in the book; added two simulated GLMs (binomial logit, Poisson log), compared with Stan |
 | 11 God spiked the integers | [x] all models: m11.4 - m11.11, m11.13, m11.14 and the Poisson model with NUTS; m11.1 - m11.3, m11.12 and the binomial model with `dhmc_quap` |
 | 12 Monsters and mixtures | [x] beta-binomial, gamma-Poisson, zero-inflated Poisson, ordered logit (`OrderedVector`) and the education simplex (`UnitSimplex`) |
-| 13 - 16 | [ ] |
+| 13 Models with memory | [x] tadpoles, ponds, multilevel chimpanzees, the funnel and the non-centered models, with divergence counts |
+| 14 - 16 | [ ] |
 
 `CausalInference` and `Explorations` notebooks of StatisticalRethinkingCmdStanPluto have no Stan models to translate and are not copied.
 
