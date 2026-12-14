@@ -4,13 +4,13 @@
 using Markdown
 using InteractiveUtils
 
-# ╔═╡ d78172ed-2f55-4cc8-ae1e-90624d3af8cf
+# ╔═╡ 298cd18e-d888-5d0c-b075-7aa12b32bf16
 using Pkg
 
-# ╔═╡ fde6bfca-94a5-4689-8fed-a33b17416a84
+# ╔═╡ 89133a31-8734-5dc0-a2fb-7f5a0d9ad461
 Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
 
-# ╔═╡ 32d7dbb9-5e63-469d-9d7d-0e04dfb7cdaf
+# ╔═╡ 91158284-b2e3-55ef-a39e-c4387e73b0de
 begin
 	# Notebook specific
 	using GLM
@@ -27,13 +27,13 @@ begin
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
-# ╔═╡ dc195e6c-a888-468e-b439-ab0951734cd5
+# ╔═╡ 748b9025-5f45-5b99-8a18-63bc5bd452be
 md" ## 6.2 Post-treatment bias (DynamicHMC)."
 
-# ╔═╡ 0b96067a-0bd8-4991-9fa9-5e4ffc0356a5
+# ╔═╡ 8ba9ba6d-bdd7-5d8a-9e57-3f4a5d69de07
 md" ##### Set page layout for notebook."
 
-# ╔═╡ e28b82a2-c0ab-4f98-ae5b-e73292106adc
+# ╔═╡ d3bbb39b-98c6-5897-8324-1f39b6b34edd
 html"""
 <style>
 	main {
@@ -45,10 +45,10 @@ html"""
 </style>
 """
 
-# ╔═╡ bb336e11-4a64-4c3d-abcd-8574a853527c
+# ╔═╡ d37f9f28-0a27-56f2-8a04-83cffe30e17e
 md" ## Julia code snippet 6.13"
 
-# ╔═╡ eff37885-854d-4247-b64e-c61683961101
+# ╔═╡ 9d7ee7f8-a7c4-50b0-8211-bac798b9a4fb
 let
 	# The data of R's 6.13, copied from R 4.6 (set.seed(71) can't be reproduced in Julia)
 	# R: set.seed(71); h0 <- rnorm(N, 10, 2); fungus <- rbinom(N, 1, 0.5 - treatment*0.4); h1 <- h0 + rnorm(N, 5 - 3*fungus)
@@ -91,19 +91,19 @@ let
 	describe(df)
 end
 
-# ╔═╡ 52590f06-180c-4d16-b366-af5b00bd5e1e
+# ╔═╡ 0d48154d-45cd-5fda-ae5a-aedba066aa1d
 md" ## Julia code snippet 6.14"
 
-# ╔═╡ 0786e5dd-ae72-4495-8c67-c9e33ce7a2bf
+# ╔═╡ d35e161d-36ee-56f2-b747-874b76423bab
 let
 	sim_p = rand(LogNormal(0, 0.25), 10000)
 	describe(DataFrame(sim_p = sim_p))
 end
 
-# ╔═╡ f6f70ee6-3afa-4923-9546-5327bdf13029
+# ╔═╡ c41f7bfd-90c4-5291-b246-10582a8d7312
 md" ## Julia code snippet 6.15"
 
-# ╔═╡ 6b29a6d4-6b30-4422-9e2f-55646c3eccb7
+# ╔═╡ 2752de8a-c24b-56f1-aa04-869a1104f343
 md"""
 The Stan model m6.6 of the CmdStan notebook: the height after treatment is the height before times a proportion `p`.
 
@@ -127,7 +127,7 @@ model {
 ```
 """
 
-# ╔═╡ 133a27c1-504e-432b-81bf-d8be2baf0f34
+# ╔═╡ f909d079-4f02-5eb2-b325-ffcc5b48207e
 begin
 	struct M6_6
 		h0::Vector{Float64}
@@ -147,10 +147,10 @@ begin
 	dhmc_summary(r6_6)
 end
 
-# ╔═╡ becfd910-4e08-4422-9930-05fe5ec401fd
+# ╔═╡ cbcb8351-ebd5-5580-bfd1-fe8ebbf95f5a
 md" ## Julia code snippet 6.16"
 
-# ╔═╡ e4915f4b-86a9-4477-ba91-bd4220239909
+# ╔═╡ dce1538d-6076-5146-974b-a20f23d81e18
 md"""
 The Stan model m6.7 of the CmdStan notebook: the proportion depends on the treatment and on the fungus.
 
@@ -186,7 +186,7 @@ model {
 ```
 """
 
-# ╔═╡ 3bdc2fe7-bf7c-4837-9de0-0dede22afa91
+# ╔═╡ 24c626b0-9f2f-5bad-9fab-732003bbcb60
 begin
 	struct M6_7
 		h0::Vector{Float64}
@@ -211,25 +211,25 @@ begin
 	dhmc_summary(r6_7)
 end
 
-# ╔═╡ aaee2ce9-42db-44ee-996a-b7ca63cff7aa
+# ╔═╡ 80fbebcc-8145-5a66-bcb7-72f4ff2e892f
 begin
 	post6_7_df = posterior_df(r6_7)
 	ms6_7 = model_summary(post6_7_df, [:a, :bt, :bf, :sigma])
 end
 
-# ╔═╡ dbab43c8-55c9-4f08-a0b4-25d99dd31392
+# ╔═╡ 60e80a0d-ea08-5696-859e-7e28035d4482
 md" The treatment seems to have no effect: the model conditions on fungus, a consequence of the treatment."
 
-# ╔═╡ 8bf7aeb7-2b49-47ac-9e46-f69944b93278
+# ╔═╡ e222f019-ca3e-5302-89fd-bed14185de7e
 begin
 	(s1, p1) = plot_model_coef(["m6.7" => post6_7_df], [:a, :bt, :bf, :sigma])
 	p1
 end
 
-# ╔═╡ f78d94c5-2476-4a9f-a783-9ee77249ddc4
+# ╔═╡ df932ec3-3b0b-5210-afff-d1a645b82ec1
 md" ## Julia code snippet 6.17"
 
-# ╔═╡ 38c10391-aa00-4cdb-89ca-9876d66e4f01
+# ╔═╡ 18f453bd-238b-5a24-9ee8-3a700ce093aa
 md"""
 The Stan model m6.8 of the CmdStan notebook, without the post-treatment variable fungus:
 
@@ -260,7 +260,7 @@ model {
 ```
 """
 
-# ╔═╡ 099a9372-b195-4bd2-8254-978af3806329
+# ╔═╡ 7fbbcbe7-c91a-5fd4-9083-f84bca257605
 begin
 	struct M6_8
 		h0::Vector{Float64}
@@ -283,16 +283,16 @@ begin
 	dhmc_summary(r6_8)
 end
 
-# ╔═╡ 704c2ef4-6cf5-4eb2-8bd7-c85691a2fec9
+# ╔═╡ 1c4e63ba-32d6-5bdc-acec-b70cfc8a4d9a
 begin
 	post6_8_df = posterior_df(r6_8)
 	ms6_8 = model_summary(post6_8_df, [:a, :bt, :sigma])
 end
 
-# ╔═╡ 6da82286-8866-4f0b-8502-3fbdf1e64a39
+# ╔═╡ 6d9690e8-340a-5d52-ae73-5cc4bead940d
 md" Without fungus in the model the treatment helps."
 
-# ╔═╡ 78349553-6a80-4b63-b6d4-603141668e35
+# ╔═╡ d1bd0fbb-247f-5fd4-9b5a-53627c29ba54
 let
 	begin
 		(s1, p1) = plot_model_coef(["m6.7" => post6_7_df, "m6.8" => post6_8_df], [:a, :bt, :bf, :sigma])
@@ -300,48 +300,48 @@ let
 	end
 end
 
-# ╔═╡ 92b29939-b685-4c9e-ac06-0ee33971919d
+# ╔═╡ f01fba8f-4cb7-5546-8965-ae0dc4e157c0
 md" ## Julia code snippet 6.18"
 
-# ╔═╡ 22946ce1-743f-4a40-b991-2d38b0d480eb
+# ╔═╡ 87257ce0-e48b-5229-b2af-b837fa4e300d
 begin
 	df_plants = copy(df)
 	rename_dict = Dict(:treatment => :t, :fungus => :f)
 	rename!(df_plants, rename_dict)
 end
 
-# ╔═╡ 8fd5a4ad-77ac-43fc-a5e4-1e530bafa62e
+# ╔═╡ 00514582-a8d7-5a38-8f36-e0622e4cf61f
 let
 	g_dot_str = "DiGraph plant {h0 -> h1; f -> h1; t -> f;}"
 	global dag_plants_1 = create_fci_dag("dag_plants", df_plants, g_dot_str)
 	gvplot(dag_plants_1)
 end
 
-# ╔═╡ 62f60757-2463-4c62-903e-69a24659efa7
+# ╔═╡ 0a5a0cf0-ace2-5303-a95b-7a8a05dbc89f
 md" ## Julia code snippet 6.19"
 
-# ╔═╡ 53755151-3605-44c6-a198-91ec8f353865
+# ╔═╡ 95614fb2-9de4-5042-a687-d50b775f33d5
 implied_independencies(DAG("dag{ H_0 -> H_1; F -> H_1; T -> F }"))
 
-# ╔═╡ a1f96e6d-9689-44bc-b4f2-65544b31c21a
+# ╔═╡ a1bf6ff8-7f5d-5cc4-bfa6-c277b4ab34aa
 md" The same, one by one with `dsep()`:"
 
-# ╔═╡ 6f505fa9-795c-4472-abdf-1222ad082399
+# ╔═╡ 4ceb0c70-9264-55d1-8f97-2a58aa72c653
 dsep(dag_plants_1, :f, :h0)
 
-# ╔═╡ a5ee30f3-7e34-445d-9caa-573c1797fc3a
+# ╔═╡ 7cedf2f0-4cf6-5571-b9bb-20db46644cae
 dsep(dag_plants_1, :t, :h0)
 
-# ╔═╡ 9e58145f-c241-4178-8e1e-b908cc76fe2d
+# ╔═╡ 0a53a170-fef2-5867-89d8-c755ab35d690
 dsep(dag_plants_1, :t, :h1)
 
-# ╔═╡ ff267202-056d-4905-83e5-8886c6b83993
+# ╔═╡ 9584e309-ce5a-5892-a5c5-7c980c563906
 dsep(dag_plants_1, :t, :h1, [:f])
 
-# ╔═╡ 893efbef-ed68-497a-8fc6-75a496be832f
+# ╔═╡ b4675df8-3953-50d7-8ee9-51cbb4379ab1
 md" ## Julia code snippet 6.20"
 
-# ╔═╡ 0c4b8690-0ae2-432a-9e63-b8537267293d
+# ╔═╡ 61d0477a-6dc9-5d4a-ac5b-927df7d553c7
 let
 	N = 1000
 	global df2 = DataFrame(
@@ -355,28 +355,28 @@ let
 	describe(df2)
 end
 
-# ╔═╡ 636a0926-da17-4ea3-ad71-46de85f4eee7
+# ╔═╡ f3f99435-2996-5236-b5e2-be07a8a37108
 let
 	g_dot_str = "DiGraph plant_2 {h0 -> h1; t -> f;}"
 	dag_plants_2 = create_fci_dag("dag_plants_2", df2, g_dot_str);
 	gvplot(dag_plants_2; title_g="Observed model")
 end
 
-# ╔═╡ 8dab3c5f-8480-4102-8632-a5af58943f82
+# ╔═╡ e2f748f5-eecc-5bf8-bcde-b345d0fc3101
 let
 	g_dot_str = "DiGraph plant_2 {h0 -> h1; t -> f;}"
 	dag_plants_2 = create_pcalg_gauss_dag("dag_plants_2", df2, g_dot_str);
 	gvplot(dag_plants_2; title_g="Observed model")
 end
 
-# ╔═╡ f84a9289-1da8-485a-a592-bbf34d09b437
+# ╔═╡ 9be5f1f9-490b-592c-98cb-40b6191839fd
 md"""
 #### The Stan models with CmdStan.jl, for comparison
 
 The Stan models of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
-# ╔═╡ 6e2a6166-a2cb-4b46-aa7f-d536517d80f1
+# ╔═╡ 60353cf9-19be-512a-8a72-0ce873b8cfc8
 stan6_6 = "
 data {
 	int <lower=1> N;
@@ -396,7 +396,7 @@ model {
 }
 ";
 
-# ╔═╡ 416a8e60-32bb-4501-8201-4993b1cf8b19
+# ╔═╡ e094fb0b-44e9-548f-bce4-57bfd629c0eb
 stan6_7 = "
 data {
   int <lower=1> N;
@@ -426,7 +426,7 @@ model {
 }
 ";
 
-# ╔═╡ 20136616-ae08-48de-b558-0b1e4c224373
+# ╔═╡ b91acea6-2b2c-58ae-b81f-7d24b4e8a9cf
 stan6_8 = "
 data {
   int <lower=1> N;
@@ -453,7 +453,7 @@ model {
 }
 ";
 
-# ╔═╡ 47c027bc-8f92-4835-bd57-1b00a960785e
+# ╔═╡ b318475a-ed42-5fe9-bd51-b327950cd9c3
 stan_models = let
 	data = (N = nrow(df), h0 = df.h0, h1 = df.h1, treatment = df.treatment, fungus = df.fungus)
 	[("m6.6", stan6_6, data, posterior_df(r6_6)),
@@ -461,64 +461,74 @@ stan_models = let
 	 ("m6.8", stan6_8, data, post6_8_df)]
 end;
 
-# ╔═╡ 07078925-8927-4bc1-9e9c-4175ab28eb19
-stan_comparison = mapreduce(vcat, stan_models) do (name, prog, data, post)
-	fit = stan(StanModel(replace(name, "." => "_") * "s", prog), Sample(); data)
-	c = compare_posteriors(post, posterior_df(fit), Symbol.(names(post)))
-	insertcols!(c, 1, :model => name)
-end
+# ╔═╡ 4a071d82-43b0-5cc4-9e6d-5008ab167c52
+stan_results = [compare_with_stan(m...) for m in stan_models];
 
-# ╔═╡ 11729c19-18d4-43ca-bd1b-043df02bebe3
+# ╔═╡ 7aee205a-addb-5d83-8227-2df1a40a519f
+stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+
+# ╔═╡ f68fab65-0fdf-52e8-bd24-5f0683a31ec9
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
-# ╔═╡ 624c47e2-14c3-4a4a-aca3-4410f339eff3
+# ╔═╡ fefd4fce-a486-5f6e-960b-221a8a74a63e
 maximum(abs, stan_comparison.z)
 
+# ╔═╡ e3ec5608-3951-52b0-833b-7d6d2d90082f
+md"""
+Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after another (the first run of a model includes Julia's compilation of its code). `stan_s`: the CmdStan run, 4 chains in parallel. `stan_chains_s`: Stan's own time of the 4 chains, summed, to compare with `dhmc_s`. `stan_compile_s`: compiling the Stan program (close to 0 when CmdStan.jl reuses an executable it built before).
+"""
+
+# ╔═╡ 8df3ef0d-5fce-50d9-9940-6ad12fa52e09
+stan_timing = DataFrame(map(r -> r.timing, stan_results))
+
 # ╔═╡ Cell order:
-# ╠═d78172ed-2f55-4cc8-ae1e-90624d3af8cf
-# ╠═fde6bfca-94a5-4689-8fed-a33b17416a84
-# ╠═32d7dbb9-5e63-469d-9d7d-0e04dfb7cdaf
-# ╟─dc195e6c-a888-468e-b439-ab0951734cd5
-# ╟─0b96067a-0bd8-4991-9fa9-5e4ffc0356a5
-# ╠═e28b82a2-c0ab-4f98-ae5b-e73292106adc
-# ╟─bb336e11-4a64-4c3d-abcd-8574a853527c
-# ╠═eff37885-854d-4247-b64e-c61683961101
-# ╟─52590f06-180c-4d16-b366-af5b00bd5e1e
-# ╠═0786e5dd-ae72-4495-8c67-c9e33ce7a2bf
-# ╟─f6f70ee6-3afa-4923-9546-5327bdf13029
-# ╟─6b29a6d4-6b30-4422-9e2f-55646c3eccb7
-# ╠═133a27c1-504e-432b-81bf-d8be2baf0f34
-# ╟─becfd910-4e08-4422-9930-05fe5ec401fd
-# ╟─e4915f4b-86a9-4477-ba91-bd4220239909
-# ╠═3bdc2fe7-bf7c-4837-9de0-0dede22afa91
-# ╠═aaee2ce9-42db-44ee-996a-b7ca63cff7aa
-# ╟─dbab43c8-55c9-4f08-a0b4-25d99dd31392
-# ╠═8bf7aeb7-2b49-47ac-9e46-f69944b93278
-# ╟─f78d94c5-2476-4a9f-a783-9ee77249ddc4
-# ╟─38c10391-aa00-4cdb-89ca-9876d66e4f01
-# ╠═099a9372-b195-4bd2-8254-978af3806329
-# ╠═704c2ef4-6cf5-4eb2-8bd7-c85691a2fec9
-# ╟─6da82286-8866-4f0b-8502-3fbdf1e64a39
-# ╠═78349553-6a80-4b63-b6d4-603141668e35
-# ╟─92b29939-b685-4c9e-ac06-0ee33971919d
-# ╠═22946ce1-743f-4a40-b991-2d38b0d480eb
-# ╠═8fd5a4ad-77ac-43fc-a5e4-1e530bafa62e
-# ╟─62f60757-2463-4c62-903e-69a24659efa7
-# ╠═53755151-3605-44c6-a198-91ec8f353865
-# ╟─a1f96e6d-9689-44bc-b4f2-65544b31c21a
-# ╠═6f505fa9-795c-4472-abdf-1222ad082399
-# ╠═a5ee30f3-7e34-445d-9caa-573c1797fc3a
-# ╠═9e58145f-c241-4178-8e1e-b908cc76fe2d
-# ╠═ff267202-056d-4905-83e5-8886c6b83993
-# ╟─893efbef-ed68-497a-8fc6-75a496be832f
-# ╠═0c4b8690-0ae2-432a-9e63-b8537267293d
-# ╠═636a0926-da17-4ea3-ad71-46de85f4eee7
-# ╠═8dab3c5f-8480-4102-8632-a5af58943f82
-# ╟─f84a9289-1da8-485a-a592-bbf34d09b437
-# ╠═6e2a6166-a2cb-4b46-aa7f-d536517d80f1
-# ╠═416a8e60-32bb-4501-8201-4993b1cf8b19
-# ╠═20136616-ae08-48de-b558-0b1e4c224373
-# ╠═47c027bc-8f92-4835-bd57-1b00a960785e
-# ╠═07078925-8927-4bc1-9e9c-4175ab28eb19
-# ╟─11729c19-18d4-43ca-bd1b-043df02bebe3
-# ╠═624c47e2-14c3-4a4a-aca3-4410f339eff3
+# ╠═298cd18e-d888-5d0c-b075-7aa12b32bf16
+# ╠═89133a31-8734-5dc0-a2fb-7f5a0d9ad461
+# ╠═91158284-b2e3-55ef-a39e-c4387e73b0de
+# ╟─748b9025-5f45-5b99-8a18-63bc5bd452be
+# ╟─8ba9ba6d-bdd7-5d8a-9e57-3f4a5d69de07
+# ╠═d3bbb39b-98c6-5897-8324-1f39b6b34edd
+# ╟─d37f9f28-0a27-56f2-8a04-83cffe30e17e
+# ╠═9d7ee7f8-a7c4-50b0-8211-bac798b9a4fb
+# ╟─0d48154d-45cd-5fda-ae5a-aedba066aa1d
+# ╠═d35e161d-36ee-56f2-b747-874b76423bab
+# ╟─c41f7bfd-90c4-5291-b246-10582a8d7312
+# ╟─2752de8a-c24b-56f1-aa04-869a1104f343
+# ╠═f909d079-4f02-5eb2-b325-ffcc5b48207e
+# ╟─cbcb8351-ebd5-5580-bfd1-fe8ebbf95f5a
+# ╟─dce1538d-6076-5146-974b-a20f23d81e18
+# ╠═24c626b0-9f2f-5bad-9fab-732003bbcb60
+# ╠═80fbebcc-8145-5a66-bcb7-72f4ff2e892f
+# ╟─60e80a0d-ea08-5696-859e-7e28035d4482
+# ╠═e222f019-ca3e-5302-89fd-bed14185de7e
+# ╟─df932ec3-3b0b-5210-afff-d1a645b82ec1
+# ╟─18f453bd-238b-5a24-9ee8-3a700ce093aa
+# ╠═7fbbcbe7-c91a-5fd4-9083-f84bca257605
+# ╠═1c4e63ba-32d6-5bdc-acec-b70cfc8a4d9a
+# ╟─6d9690e8-340a-5d52-ae73-5cc4bead940d
+# ╠═d1bd0fbb-247f-5fd4-9b5a-53627c29ba54
+# ╟─f01fba8f-4cb7-5546-8965-ae0dc4e157c0
+# ╠═87257ce0-e48b-5229-b2af-b837fa4e300d
+# ╠═00514582-a8d7-5a38-8f36-e0622e4cf61f
+# ╟─0a5a0cf0-ace2-5303-a95b-7a8a05dbc89f
+# ╠═95614fb2-9de4-5042-a687-d50b775f33d5
+# ╟─a1bf6ff8-7f5d-5cc4-bfa6-c277b4ab34aa
+# ╠═4ceb0c70-9264-55d1-8f97-2a58aa72c653
+# ╠═7cedf2f0-4cf6-5571-b9bb-20db46644cae
+# ╠═0a53a170-fef2-5867-89d8-c755ab35d690
+# ╠═9584e309-ce5a-5892-a5c5-7c980c563906
+# ╟─b4675df8-3953-50d7-8ee9-51cbb4379ab1
+# ╠═61d0477a-6dc9-5d4a-ac5b-927df7d553c7
+# ╠═f3f99435-2996-5236-b5e2-be07a8a37108
+# ╠═e2f748f5-eecc-5bf8-bcde-b345d0fc3101
+# ╟─9be5f1f9-490b-592c-98cb-40b6191839fd
+# ╠═60353cf9-19be-512a-8a72-0ce873b8cfc8
+# ╠═e094fb0b-44e9-548f-bce4-57bfd629c0eb
+# ╠═b91acea6-2b2c-58ae-b81f-7d24b4e8a9cf
+# ╠═b318475a-ed42-5fe9-bd51-b327950cd9c3
+# ╠═4a071d82-43b0-5cc4-9e6d-5008ab167c52
+# ╠═7aee205a-addb-5d83-8227-2df1a40a519f
+# ╟─f68fab65-0fdf-52e8-bd24-5f0683a31ec9
+# ╠═fefd4fce-a486-5f6e-960b-221a8a74a63e
+# ╟─e3ec5608-3951-52b0-833b-7d6d2d90082f
+# ╠═8df3ef0d-5fce-50d9-9940-6ad12fa52e09

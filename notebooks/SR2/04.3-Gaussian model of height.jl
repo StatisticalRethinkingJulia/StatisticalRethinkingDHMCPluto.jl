@@ -4,13 +4,13 @@
 using Markdown
 using InteractiveUtils
 
-# ╔═╡ 7c8ec388-038b-421e-878a-fc44996e7adb
+# ╔═╡ 475a1f55-3c2d-516a-99c2-34c44a99cff6
 using Pkg
 
-# ╔═╡ 9fdca76b-7b02-462b-9e22-573f70f71486
+# ╔═╡ 8af9480a-3689-5fe6-af1f-c4635d9aff1d
 Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
 
-# ╔═╡ dd536c41-0e14-45e6-a294-8395c90264ec
+# ╔═╡ 2598abd3-2c8d-5a70-ba50-565875149429
 begin
     # General packages
     using LaTeXStrings
@@ -26,53 +26,53 @@ begin
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
-# ╔═╡ 389d58e5-8d04-418e-94f9-71c56b831b43
+# ╔═╡ 87179cf6-6541-58b0-8209-506c2b3f70f1
 md" ## Chapter 4.3 Gaussian model of height (DynamicHMC)."
 
-# ╔═╡ d4dd5499-b2d9-4a0e-a83a-3ad3890ebedf
+# ╔═╡ e5dd5965-410e-5d1c-a175-b38fa549ecd7
 md" ##### Set page layout for notebook."
 
-# ╔═╡ 2b1228b4-4331-4450-b89d-5de776ebed4a
+# ╔═╡ 1ca8af62-f294-52d2-9509-a607b5582871
 notebook_layout(left = "max(80px, 0%)", right = "max(200px, 38%)")
 
-# ╔═╡ 8daf17ec-a6ca-4bcf-8d1b-f4c34ad47b00
+# ╔═╡ 71aa23c6-d1b8-5845-b896-a304b1587e45
 # Draws of a DynamicHMC result as MCMCChains.Chains (iterations × parameters × chains)
 dhmc_chains(r) = Chains(permutedims(draws_array(r), (1, 3, 2)), r.names)
 
-# ╔═╡ 021f946b-b8b1-41b5-b4b2-c8c3fd140630
+# ╔═╡ f2f8dd61-782e-5dbd-92a5-31181b913b19
 md" #### Julia code snippet 4.7"
 
-# ╔═╡ 7aced75a-9db0-4997-a7ce-df684f82004f
+# ╔═╡ 86376f26-6642-5e9c-9657-9a92a0bd6b25
 howell1 = CSV.read(sr_datadir("Howell1.csv"), DataFrame)
 
-# ╔═╡ 2f741176-e03b-4276-98f6-2e82aad14d98
+# ╔═╡ cc056837-9449-52a3-9f56-89859a90fcae
 md" #### Julia code snippet 4.8"
 
-# ╔═╡ 5b6d9a3d-9fdb-4e4f-921f-14387f6b3819
+# ╔═╡ 17fc8cce-795a-5348-bfff-415b7222e75f
 describe(howell1)
 
-# ╔═╡ 811ce24e-7af7-41b2-9024-745ef983a91c
+# ╔═╡ eda5e238-647f-52f8-a3a7-d8c45960fb0b
 md" #### Julia code snippet 4.9"
 
-# ╔═╡ 41564d14-d982-4458-adbf-8c55be1bc96c
+# ╔═╡ cc648f79-be36-576b-a0fa-dcafac5eff61
 describe(howell1)
 
-# ╔═╡ 4b5454a9-3950-49b2-bb52-601d420f3132
+# ╔═╡ 8c576f6d-52a2-5db4-88d1-0ee92b58ba9d
 md" #### Julia code snippet 4.10"
 
-# ╔═╡ e894fe66-7eff-4f88-80e1-5f952940f89c
+# ╔═╡ 6783b155-6546-56ff-8485-0d52ac0066cd
 howell1.height
 
-# ╔═╡ d36ed5d4-7f49-4c66-8e18-118899236f48
+# ╔═╡ d0a9c2fa-1b43-5437-bd4c-909b75e3c4b0
 md" #### Julia code snippet 4.11"
 
-# ╔═╡ 68cd4603-ea33-464a-98dd-2a75ea0f5fa2
+# ╔═╡ 2ed065d3-e02a-5906-b20d-bc841979fbe7
 d2 = howell1[howell1.age .>= 18,:];
 
-# ╔═╡ 53ceeb8b-ed85-4b2a-a1ba-6cf9753a99b0
+# ╔═╡ c54cdfd5-bd39-5d27-9530-097376df71db
 md" #### Julia code snippet 4.12"
 
-# ╔═╡ 59233535-0149-496d-881c-1fbb558e062d
+# ╔═╡ 1ab914cb-9193-5c02-9caf-4beebbf3f138
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1];)
@@ -81,10 +81,10 @@ let
 	f
 end
 
-# ╔═╡ f01aff0f-51df-4b39-8130-e4c2bd687497
+# ╔═╡ 8afed9f6-3d87-507b-953d-5ffb6c35f4e4
 md" #### Julia code snippet 4.13"
 
-# ╔═╡ b2196b84-3965-43fe-bc81-25ec33aa74a8
+# ╔═╡ c8c0af7f-6d44-50ed-bc81-04334ae071ab
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; xlabel = "x", ylabel = "dunif(x, 0, 50)")
@@ -93,10 +93,10 @@ let
 	f
 end
 
-# ╔═╡ 5f414d4d-9974-479f-a8d2-4f98ff8445cf
+# ╔═╡ ff663aa9-d187-54c4-a9a5-8f9102d7b6bc
 md" #### Julia code snippet 4.14"
 
-# ╔═╡ cfe2dbd7-4785-40ea-8dc1-2c7058975ec5
+# ╔═╡ 635efc0c-d23a-51f3-a07b-533174ff9f6a
 let
 	sample_mu = rand(Normal(178, 20), 10000)
 	sample_sigma = rand(Uniform(0, 50), 10000)
@@ -107,10 +107,10 @@ let
 	f	
 end
 
-# ╔═╡ 4daa93e1-0a44-4f37-b1d7-283dc4a731a7
+# ╔═╡ 4cb950cb-af53-5fd3-b36f-04609fc90ef9
 md" #### Julia code snippet 4.15"
 
-# ╔═╡ ca573c9f-ca7d-48db-a46a-6e0c7be23e96
+# ╔═╡ 7d8d560d-2db9-55e4-b325-77b3d6e9eb1e
 let
     sample_μ = rand(Normal(178, 100), 10000)
 	sample_σ = rand(Uniform(0, 50), 10000)
@@ -122,7 +122,7 @@ let
 	f
 end
 
-# ╔═╡ 798ba403-2268-43b4-973c-5db9d36ac209
+# ╔═╡ c99f0281-30d6-5e75-a71a-6fd25b806163
 md"""
 #### Julia code snippet 4.16
 
@@ -150,7 +150,7 @@ model {
 The DynamicHMC translation. The data block becomes the fields of a struct, the model block its log density, and the constraints of the parameters block a transformation. `sigma` is declared `<lower=0>`, but its `uniform(0, 50)` prior makes Stan reject values above 50, so its transformation gets both bounds.
 """
 
-# ╔═╡ a1897abf-6a52-4cca-8e35-7d41a0b0bf7c
+# ╔═╡ 0f29a069-774e-5480-8049-38c7fa8d1273
 begin
 	struct M4_1
 		height::Vector{Float64}
@@ -167,19 +167,19 @@ begin
 	t4_1 = as((sigma = as(Real, 0, 50), mu = as(Real, 0, 250)))
 end;
 
-# ╔═╡ fd35b045-d3c4-4f68-aa6e-ada18bb871ac
+# ╔═╡ bc201a3b-a1fd-5800-81c3-91f12c637cd2
 md"""
 As in the CmdStan notebook, the model is fitted twice: with the quadratic approximation (`dhmc_quap`, as `rethinking`'s `quap()`: the posterior mode and the curvature there) and with NUTS (`dhmc_sample`).
 """
 
-# ╔═╡ ba4ff6a3-8463-4b5a-aab1-15153ffa21b2
+# ╔═╡ 3f44cdb9-6399-54ed-b0a2-5f30d4206658
 begin
 	m4_1 = M4_1(d2.height)
 	init = (mu = 180.0, sigma = 10.0)
 	q4_1 = dhmc_quap(m4_1, t4_1; init)
 end
 
-# ╔═╡ 8a905958-01e6-439e-b2f4-a294cad92d82
+# ╔═╡ 5f0263eb-cca8-5c40-bd25-bce0725b55e1
 begin
 	r4_1 = dhmc_sample(m4_1, t4_1; init, rng = Xoshiro(41))    # NUTS, for comparison
 	if q4_1.converged
@@ -188,13 +188,13 @@ begin
 	end
 end
 
-# ╔═╡ 31c100f6-416e-45e1-9b47-44ce8538108e
+# ╔═╡ 6b4df02a-27a7-5359-b221-5fcef94e62df
 md" R: `mu` 154.61 (sd 0.41), `sigma` 7.73 (sd 0.29)."
 
-# ╔═╡ 836e3671-0655-49a2-b1f2-a452cefebaaa
+# ╔═╡ 11ac747d-5658-5f6f-8914-e3348fa8d6d9
 post4_1 = posterior_df(r4_1)
 
-# ╔═╡ da9cdfe9-9868-49a1-9ba8-6b84a75fa30e
+# ╔═╡ 9a5ee79c-6094-5ab2-9d57-26a4d6b64831
 let
 	f = Figure(;size=default_figure_resolution)
     size = 10_000
@@ -234,7 +234,7 @@ let
     f
 end
 
-# ╔═╡ a8b668c3-281e-4a3c-ba2a-900752c05a46
+# ╔═╡ ead1b97d-eddb-5a40-8abf-89518e2e9763
 let
     global μ_list = range(150, 160; length=100)
     global σ_list = range(7, 9; length=100)
@@ -251,13 +251,13 @@ let
     global prob = @. exp(log_prod - max_prod);
 end
 
-# ╔═╡ 3f356d20-ad59-4e72-91c0-ae726f7e1509
+# ╔═╡ 19236ef8-4d19-5203-836d-11cf53bed88a
 prob
 
-# ╔═╡ 53b98355-b2e9-499e-be91-a1f8c2d2c133
+# ╔═╡ 56edebed-9f23-5a3b-b4d0-f7733fa431b6
 md" #### Julia code snippet 4.17"
 
-# ╔═╡ ca2e2d12-9857-49d3-8dda-44481422f7d4
+# ╔═╡ 5ef3c8ec-c708-5787-ac2a-bd701ae59727
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; title="Contour plot")
@@ -265,10 +265,10 @@ let
 	f
 end
 
-# ╔═╡ 2518cbed-1a6b-45df-b55d-362ab3f36a45
+# ╔═╡ 752cf661-6401-5371-b5fc-466b56b395e5
 md" #### Julia code snippet 4.18"
 
-# ╔═╡ 36c17be5-3057-408c-b7cb-c4994203538a
+# ╔═╡ b811bdc9-8a6e-54af-85c8-4ca33fe48957
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; title="Heatmap plot")
@@ -276,10 +276,10 @@ let
 	f
 end
 
-# ╔═╡ dc6bdde9-f684-415f-a901-18ea4b6ba11f
+# ╔═╡ 484428a3-504e-529a-9e08-b1e17a6fe1b0
 md" #### Julia code snippet 4.19 & 4.20"
 
-# ╔═╡ e81562b3-8e13-4291-be6d-4e0d2fbdee80
+# ╔═╡ 7e94f2fe-077e-5c42-876b-cdc00062b83c
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1];)
@@ -291,10 +291,10 @@ let
 	f
 end
 
-# ╔═╡ aeee202a-290e-42de-bab4-08452c3ae03a
+# ╔═╡ cccae244-861e-54af-b8c8-e656066b72d9
 md" #### Julia code snippet 4.21"
 
-# ╔═╡ e862a025-6337-40c1-9cad-cfd019d735f8
+# ╔═╡ 7d45f2f8-3b84-5116-931c-a67b997b8f45
 begin
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1];)
@@ -304,25 +304,25 @@ begin
     f
 end
 
-# ╔═╡ 197e391b-9ef2-40b0-abce-2b3c3f50992b
+# ╔═╡ 0ee5f0db-d14a-54ab-9ab4-d8c07d35d96d
 md" #### Julia code snippet 4.22"
 
-# ╔═╡ a4e9d8c4-d2a4-4675-aad1-8bdb43b590eb
+# ╔═╡ acf71fb8-cfcb-5269-8b38-de8beb9699d7
 hpdi(sample_μs, alpha=0.11)
 
-# ╔═╡ 524b4910-fcc5-4571-9e47-ad07028bb21e
+# ╔═╡ 393a949a-3a2d-56e6-9888-c010835fea0b
 hpdi(sample_σs, alpha=0.11)
 
-# ╔═╡ fa0c0b6f-cae3-4bd6-9ca3-3eef64afe837
+# ╔═╡ 474a278d-bcce-58d7-a336-389506ab57f6
 md" #### Julia code snippet 4.23"
 
-# ╔═╡ 303ceb7f-9d0f-4617-9e20-4f44810bff71
+# ╔═╡ ceaf4fa9-9b52-5e5a-be46-0e18e32eae82
 d3 = sample(d2.height, 20);
 
-# ╔═╡ 9d2b7282-461b-4fdd-abd1-a25ffa5f1165
+# ╔═╡ 41c251f4-4acf-546d-94bc-85c8c67291ed
 md" #### Julia code snippet 4.24"
 
-# ╔═╡ 20aee8f7-615f-4b41-9919-98ea4ff33c97
+# ╔═╡ 8d5728f2-e0c1-5414-b282-e8f733835e19
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1])
@@ -352,10 +352,10 @@ let
 	f
 end
 
-# ╔═╡ 2d64d4ac-efc8-4e7b-a2ba-b95cc94c3892
+# ╔═╡ dabf1dd5-bc20-528a-9f20-020bef614fdf
 md" #### Julia code snippet 4.25"
 
-# ╔═╡ 29771dd7-7c86-4ada-8b48-4084c5a17569
+# ╔═╡ a68837b1-77d8-5439-acff-3d98cd89a5bf
 let
 	f = Figure(;size=default_figure_resolution)
 	# As dens(sample2.sigma, norm.comp=TRUE): the density and a normal with the same mean and sd
@@ -368,13 +368,13 @@ let
 	f
 end
 
-# ╔═╡ 29f8b9ac-8c5d-43f9-b13e-afa916a8def2
+# ╔═╡ 56a5843f-0a8a-5eb6-b5b8-644e7db7b8bc
 md" #### Julia code snippet 4.26"
 
-# ╔═╡ 5a001047-b7a0-4587-96fc-d3b6ab8d3a3f
+# ╔═╡ 2882a576-b6a6-5156-af31-3edcfddce6fa
 md" ##### Reuse `d2` from earlier."
 
-# ╔═╡ 128b70b8-018f-465f-b017-e536f21bca92
+# ╔═╡ dcf04bc7-0174-5301-a961-3ecc082d7916
 md"""
 #### Julia code snippet 4.27
 
@@ -390,40 +390,40 @@ parameters {
 The model function is the same; only the transformation changes.
 """
 
-# ╔═╡ fe28f749-d03f-46e1-abce-50b2548a55b3
+# ╔═╡ 76953934-cfb4-5b30-b52d-3f9e734adc3b
 t4_1_1 = as((mu = asℝ, sigma = as(Real, 0, 50)))
 
-# ╔═╡ cb5e4856-fb15-477a-bdc2-afb3858310da
+# ╔═╡ 366bf9ab-aa3f-5e95-bb0d-601cf6bd7e3e
 begin
 	r4_1_1 = dhmc_sample(m4_1, t4_1_1; rng = Xoshiro(411))
 end;
 
-# ╔═╡ 22df4af1-11cd-49ff-9213-e2ddbadd22df
+# ╔═╡ 3cacc78c-b41a-555e-9178-24c32b493be0
 md" #### Julia code snippet 4.28"
 
-# ╔═╡ 7f8e0995-e2b8-4293-b568-855e74184a66
+# ╔═╡ 7749f61a-a302-55f4-9ea1-1036902a65d1
 chns4_1_1 = dhmc_chains(r4_1_1)
 
-# ╔═╡ e3305cf7-0afc-458d-b15d-67e02bc076dc
+# ╔═╡ d0bae7a1-a218-56e3-802c-321132877f68
 md" #### Julia code snippet 4.29"
 
-# ╔═╡ 234bfd73-78be-445d-a6c5-bc0a373508d9
+# ╔═╡ bd2a139e-e968-5939-9dc9-0128cea3c6b2
 describe(chns4_1_1; q=[0.055, 0.945])
 
-# ╔═╡ 20239814-5eb7-497e-bf93-21728cfbd13e
+# ╔═╡ 53035c51-1284-5224-b995-3ca2a5c89b63
 md" #### Julia code snippet 4.30"
 
-# ╔═╡ b2ee2ff2-7c01-4174-aa18-9d8526f5f33d
+# ╔═╡ b8cc19e4-a84b-5755-b43f-536898e09f76
 md" Starting values for the sampler: `init`, as in Stan."
 
-# ╔═╡ 834e92d3-f7a8-4855-babe-be580b267aa7
+# ╔═╡ e770b846-f91e-5f0d-bce9-a1d89a29310e
 let
     init = (mu = mean(d2.height), sigma = std(d2.height))
     r4_1_2 = dhmc_sample(m4_1, t4_1_1; init, rng = Xoshiro(412))
     dhmc_chains(r4_1_2)
 end
 
-# ╔═╡ e84b7679-ecf8-44e7-82e0-f05e503d9bd9
+# ╔═╡ 7cbf9c49-e3e0-5d68-b12f-bbebc37c58bf
 md"""
 #### Julia code snippet 4.31
 
@@ -445,7 +445,7 @@ model {
 ```
 """
 
-# ╔═╡ 21f6c2ec-ecd5-4fdd-ac08-e85f34fc70a7
+# ╔═╡ 70be3b36-21a3-5ad8-a04a-dd27663632f8
 begin
 	struct M4_2
 		h::Vector{Float64}
@@ -458,7 +458,7 @@ begin
 	end
 end;
 
-# ╔═╡ a9d58e3d-4a2c-480f-b643-e38a4a19799c
+# ╔═╡ 3ecd2f23-1926-506a-8efa-38201f447587
 let
     init = (mu = 178.0, sigma = 20.0)
     m4_2 = M4_2(d2.height)
@@ -468,56 +468,56 @@ let
     part4_2 = (mu = Particles(post4_2_df.mu), sigma = Particles(post4_2_df.sigma))
 end
 
-# ╔═╡ bda94cd8-5816-4d3b-bcca-239a494c2042
+# ╔═╡ 4ac7c5b9-0ff8-5e9d-a7e2-bb820b917631
 begin
     quap4_2_df = posterior_df(q4_2)
     model_summary(quap4_2_df, [:mu, :sigma])
 end
 
-# ╔═╡ 02cd8efb-eb21-4dd9-a47b-6ed3eb191144
+# ╔═╡ 18d72ef3-7aca-57cc-a41f-b9b9d3248532
 md" R: `mu` 177.86 (sd 0.10), `sigma` 24.52 (sd 0.93). The prior holds `mu` near 178, so `sigma` grows to make up for it."
 
-# ╔═╡ 5bfeec30-3d81-41cb-8d0d-4618546dad79
+# ╔═╡ 515a6573-d002-5aeb-9b5b-bcc3eeb26b72
 begin
     chns4_2 = dhmc_chains(r4_2)
     describe(chns4_2; q=[0.055, 0.945])
 end
 
-# ╔═╡ 3809a48c-eeb4-4df9-b7ac-c6b761b286fd
+# ╔═╡ 8db5b720-12be-54e8-bfed-c720f4a95f16
 md" #### Julia code snippet 4.32"
 
-# ╔═╡ 9a410472-3f2b-4146-92f0-2cd8d52d4388
+# ╔═╡ fc75af27-180b-5fc0-bdcf-3758f8caa268
 NamedArray(q4_1.vcov, (q4_1.names, q4_1.names))
 
-# ╔═╡ 7a5eb212-b382-4bc1-9437-2271dd6a3e64
+# ╔═╡ d44aa5a1-57f4-5b5f-ad38-1e421748437a
 md" #### Julia code snippet 4.33"
 
-# ╔═╡ 373957ed-78ef-4582-ac92-340e0d9a2929
+# ╔═╡ 7aec6564-7208-5ac1-a1d9-f6b900fca880
 let
     c = q4_1.vcov
     (diag = diag(c), cor = NamedArray(cov2cor(c, sqrt.(diag(c))), (q4_1.names, q4_1.names)))
 end
 
-# ╔═╡ 526c6fec-739c-401d-b36f-3182e4bdaea6
+# ╔═╡ d0a0a44e-cfa9-5017-b462-52aa640577ee
 md" #### Julia code snippet 4.34"
 
-# ╔═╡ 65b9217e-fac9-4001-80ef-bc2693d61d87
+# ╔═╡ 8cb27ec4-cf67-57a9-b0e7-045609372bc7
 begin
 	# As extract.samples(m4.1, n = 1e4): draws from the quadratic approximation
     samp_df = posterior_df(q4_1; draws = 10_000)
     first(samp_df, 5)
 end
 
-# ╔═╡ e4bae218-0eb7-4f05-9c78-2e049fcba667
+# ╔═╡ 0bb1f96d-b235-56c3-a0ef-1805587e29e4
 md" #### Julia code snippet 4.35"
 
-# ╔═╡ 92be4abd-b7e0-4d47-9dbb-b06706f82df3
+# ╔═╡ 21fe4877-c638-5ec5-bc1b-f4afa0119762
 model_summary(samp_df, [:mu, :sigma])
 
-# ╔═╡ 576f6400-88b4-4ebf-9f00-185a57b29e95
+# ╔═╡ 1216c3a4-e31a-50e9-a913-3983c21f51d1
 md" #### Julia code snippet 4.36"
 
-# ╔═╡ dd075cba-e421-497c-9e64-0da0fc07c2b1
+# ╔═╡ e7fbf8a9-88b3-5660-a323-6cd3ddd1265d
 let
 	# As mvrnorm(n = 1e4, mu = coef(m4.1), Sigma = vcov(m4.1))
     mvn = MvNormal(q4_1.mode, q4_1.vcov)
@@ -525,14 +525,14 @@ let
     NamedArray(post[:, 1:5], (q4_1.names, string.(1:5)))
 end
 
-# ╔═╡ 41f8435d-8a16-41b3-ac85-33b554213673
+# ╔═╡ 756cd63a-f4a4-5c19-b0ea-45568ea25504
 md"""
 #### m4.1 and m4.2 with CmdStan.jl, for comparison
 
 Stan's NUTS and CmdStan.jl's `quap` on the Stan models of the CmdStan notebook. Needs a CmdStan installation (see the README).
 """
 
-# ╔═╡ 9eb769ca-3ce7-4995-8047-892a6252d5a8
+# ╔═╡ a95de05b-9d67-5b74-aed0-1ddad543cf04
 stan4_1 = "
 data {
   int N;
@@ -552,7 +552,7 @@ model {
 }
 ";
 
-# ╔═╡ fce724de-dcb6-42a0-811a-18721e07a3a1
+# ╔═╡ 94a7638a-f286-50be-a991-26f2d00b8b47
 stan4_2 = "
 // Inferring the mean and std
 data {
@@ -572,26 +572,27 @@ model {
   h ~ normal(mu, sigma);
 }";
 
-# ╔═╡ 3e6dfc42-cd4b-42a1-b130-7545e6b0b58f
+# ╔═╡ 5927a907-4721-534c-b874-40535d80b097
 begin
-	m4_1s = StanModel("m4.1s", stan4_1)
-	fit4_1s = stan(m4_1s, Sample(); data = (N = length(d2.height), height = d2.height),
+	res4_1 = compare_with_stan("m4.1", stan4_1, (N = length(d2.height), height = d2.height), post4_1;
 		init = (mu = 180.0, sigma = 10.0))
-	compare_posteriors(post4_1, posterior_df(fit4_1s))
+	m4_1s = res4_1.model
+	fit4_1s = res4_1.fit
+	res4_1.comparison
 end
 
-# ╔═╡ f0eb4131-a77a-4055-be88-d19e7fbbee77
+# ╔═╡ 983100ce-151a-5259-9cad-ae7cf30130ed
 begin
-	m4_2s = StanModel("m4.2s", stan4_2)
-	fit4_2s = stan(m4_2s, Sample(); data = (N = length(d2.height), h = d2.height),
+	res4_2 = compare_with_stan("m4.2", stan4_2, (N = length(d2.height), h = d2.height), post4_2_df;
 		init = (mu = 178.0, sigma = 20.0))
-	compare_posteriors(post4_2_df, posterior_df(fit4_2s))
+	fit4_2s = res4_2.fit
+	res4_2.comparison
 end
 
-# ╔═╡ 75c1573d-5535-48b0-87d8-cdca5117e812
+# ╔═╡ b690d974-9c7d-5d0e-90b7-ec91e128eabd
 md" The quadratic approximation of m4.1: `dhmc_quap` and CmdStan.jl's `quap`."
 
-# ╔═╡ 3de42610-e8e5-426c-a632-152df8565512
+# ╔═╡ 73101951-f568-5c49-8543-feb336a313de
 let
 	qs = quap(m4_1s; data = (N = length(d2.height), height = d2.height),
 		init = (mu = 180.0, sigma = 10.0))
@@ -602,91 +603,101 @@ let
 		sd_stan_quap = [sqrt(qs.vcov[i, i]) for i in [findfirst(==("mu"), qs.names), findfirst(==("sigma"), qs.names)]])
 end
 
+# ╔═╡ bc77a3da-70dc-5b44-bdda-5d0cfe7ff423
+md"""
+Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after another (the first run of a model includes Julia's compilation of its code). `stan_s`: the CmdStan run, 4 chains in parallel. `stan_chains_s`: Stan's own time of the 4 chains, summed, to compare with `dhmc_s`. `stan_compile_s`: compiling the Stan program (close to 0 when CmdStan.jl reuses an executable it built before).
+"""
+
+# ╔═╡ e6c2d5ff-f706-50a1-bdce-e33bf4a6f78e
+stan_timing = DataFrame([res4_1.timing, res4_2.timing])
+
 # ╔═╡ Cell order:
-# ╠═7c8ec388-038b-421e-878a-fc44996e7adb
-# ╠═9fdca76b-7b02-462b-9e22-573f70f71486
-# ╠═dd536c41-0e14-45e6-a294-8395c90264ec
-# ╟─389d58e5-8d04-418e-94f9-71c56b831b43
-# ╟─d4dd5499-b2d9-4a0e-a83a-3ad3890ebedf
-# ╠═2b1228b4-4331-4450-b89d-5de776ebed4a
-# ╠═8daf17ec-a6ca-4bcf-8d1b-f4c34ad47b00
-# ╟─021f946b-b8b1-41b5-b4b2-c8c3fd140630
-# ╠═7aced75a-9db0-4997-a7ce-df684f82004f
-# ╟─2f741176-e03b-4276-98f6-2e82aad14d98
-# ╠═5b6d9a3d-9fdb-4e4f-921f-14387f6b3819
-# ╟─811ce24e-7af7-41b2-9024-745ef983a91c
-# ╠═41564d14-d982-4458-adbf-8c55be1bc96c
-# ╟─4b5454a9-3950-49b2-bb52-601d420f3132
-# ╠═e894fe66-7eff-4f88-80e1-5f952940f89c
-# ╟─d36ed5d4-7f49-4c66-8e18-118899236f48
-# ╠═68cd4603-ea33-464a-98dd-2a75ea0f5fa2
-# ╟─53ceeb8b-ed85-4b2a-a1ba-6cf9753a99b0
-# ╠═59233535-0149-496d-881c-1fbb558e062d
-# ╟─f01aff0f-51df-4b39-8130-e4c2bd687497
-# ╠═b2196b84-3965-43fe-bc81-25ec33aa74a8
-# ╟─5f414d4d-9974-479f-a8d2-4f98ff8445cf
-# ╠═cfe2dbd7-4785-40ea-8dc1-2c7058975ec5
-# ╟─4daa93e1-0a44-4f37-b1d7-283dc4a731a7
-# ╠═ca573c9f-ca7d-48db-a46a-6e0c7be23e96
-# ╟─798ba403-2268-43b4-973c-5db9d36ac209
-# ╠═a1897abf-6a52-4cca-8e35-7d41a0b0bf7c
-# ╟─fd35b045-d3c4-4f68-aa6e-ada18bb871ac
-# ╠═ba4ff6a3-8463-4b5a-aab1-15153ffa21b2
-# ╠═8a905958-01e6-439e-b2f4-a294cad92d82
-# ╟─31c100f6-416e-45e1-9b47-44ce8538108e
-# ╠═836e3671-0655-49a2-b1f2-a452cefebaaa
-# ╠═da9cdfe9-9868-49a1-9ba8-6b84a75fa30e
-# ╠═a8b668c3-281e-4a3c-ba2a-900752c05a46
-# ╠═3f356d20-ad59-4e72-91c0-ae726f7e1509
-# ╟─53b98355-b2e9-499e-be91-a1f8c2d2c133
-# ╠═ca2e2d12-9857-49d3-8dda-44481422f7d4
-# ╟─2518cbed-1a6b-45df-b55d-362ab3f36a45
-# ╠═36c17be5-3057-408c-b7cb-c4994203538a
-# ╟─dc6bdde9-f684-415f-a901-18ea4b6ba11f
-# ╠═e81562b3-8e13-4291-be6d-4e0d2fbdee80
-# ╟─aeee202a-290e-42de-bab4-08452c3ae03a
-# ╠═e862a025-6337-40c1-9cad-cfd019d735f8
-# ╟─197e391b-9ef2-40b0-abce-2b3c3f50992b
-# ╠═a4e9d8c4-d2a4-4675-aad1-8bdb43b590eb
-# ╠═524b4910-fcc5-4571-9e47-ad07028bb21e
-# ╟─fa0c0b6f-cae3-4bd6-9ca3-3eef64afe837
-# ╠═303ceb7f-9d0f-4617-9e20-4f44810bff71
-# ╟─9d2b7282-461b-4fdd-abd1-a25ffa5f1165
-# ╠═20aee8f7-615f-4b41-9919-98ea4ff33c97
-# ╟─2d64d4ac-efc8-4e7b-a2ba-b95cc94c3892
-# ╠═29771dd7-7c86-4ada-8b48-4084c5a17569
-# ╟─29f8b9ac-8c5d-43f9-b13e-afa916a8def2
-# ╟─5a001047-b7a0-4587-96fc-d3b6ab8d3a3f
-# ╟─128b70b8-018f-465f-b017-e536f21bca92
-# ╠═fe28f749-d03f-46e1-abce-50b2548a55b3
-# ╠═cb5e4856-fb15-477a-bdc2-afb3858310da
-# ╟─22df4af1-11cd-49ff-9213-e2ddbadd22df
-# ╠═7f8e0995-e2b8-4293-b568-855e74184a66
-# ╟─e3305cf7-0afc-458d-b15d-67e02bc076dc
-# ╠═234bfd73-78be-445d-a6c5-bc0a373508d9
-# ╟─20239814-5eb7-497e-bf93-21728cfbd13e
-# ╟─b2ee2ff2-7c01-4174-aa18-9d8526f5f33d
-# ╠═834e92d3-f7a8-4855-babe-be580b267aa7
-# ╟─e84b7679-ecf8-44e7-82e0-f05e503d9bd9
-# ╠═21f6c2ec-ecd5-4fdd-ac08-e85f34fc70a7
-# ╠═a9d58e3d-4a2c-480f-b643-e38a4a19799c
-# ╠═bda94cd8-5816-4d3b-bcca-239a494c2042
-# ╟─02cd8efb-eb21-4dd9-a47b-6ed3eb191144
-# ╠═5bfeec30-3d81-41cb-8d0d-4618546dad79
-# ╟─3809a48c-eeb4-4df9-b7ac-c6b761b286fd
-# ╠═9a410472-3f2b-4146-92f0-2cd8d52d4388
-# ╟─7a5eb212-b382-4bc1-9437-2271dd6a3e64
-# ╠═373957ed-78ef-4582-ac92-340e0d9a2929
-# ╟─526c6fec-739c-401d-b36f-3182e4bdaea6
-# ╠═65b9217e-fac9-4001-80ef-bc2693d61d87
-# ╟─e4bae218-0eb7-4f05-9c78-2e049fcba667
-# ╠═92be4abd-b7e0-4d47-9dbb-b06706f82df3
-# ╟─576f6400-88b4-4ebf-9f00-185a57b29e95
-# ╠═dd075cba-e421-497c-9e64-0da0fc07c2b1
-# ╟─41f8435d-8a16-41b3-ac85-33b554213673
-# ╠═9eb769ca-3ce7-4995-8047-892a6252d5a8
-# ╠═fce724de-dcb6-42a0-811a-18721e07a3a1
-# ╠═3e6dfc42-cd4b-42a1-b130-7545e6b0b58f
-# ╠═f0eb4131-a77a-4055-be88-d19e7fbbee77
-# ╟─75c1573d-5535-48b0-87d8-cdca5117e812
-# ╠═3de42610-e8e5-426c-a632-152df8565512
+# ╠═475a1f55-3c2d-516a-99c2-34c44a99cff6
+# ╠═8af9480a-3689-5fe6-af1f-c4635d9aff1d
+# ╠═2598abd3-2c8d-5a70-ba50-565875149429
+# ╟─87179cf6-6541-58b0-8209-506c2b3f70f1
+# ╟─e5dd5965-410e-5d1c-a175-b38fa549ecd7
+# ╠═1ca8af62-f294-52d2-9509-a607b5582871
+# ╠═71aa23c6-d1b8-5845-b896-a304b1587e45
+# ╟─f2f8dd61-782e-5dbd-92a5-31181b913b19
+# ╠═86376f26-6642-5e9c-9657-9a92a0bd6b25
+# ╟─cc056837-9449-52a3-9f56-89859a90fcae
+# ╠═17fc8cce-795a-5348-bfff-415b7222e75f
+# ╟─eda5e238-647f-52f8-a3a7-d8c45960fb0b
+# ╠═cc648f79-be36-576b-a0fa-dcafac5eff61
+# ╟─8c576f6d-52a2-5db4-88d1-0ee92b58ba9d
+# ╠═6783b155-6546-56ff-8485-0d52ac0066cd
+# ╟─d0a9c2fa-1b43-5437-bd4c-909b75e3c4b0
+# ╠═2ed065d3-e02a-5906-b20d-bc841979fbe7
+# ╟─c54cdfd5-bd39-5d27-9530-097376df71db
+# ╠═1ab914cb-9193-5c02-9caf-4beebbf3f138
+# ╟─8afed9f6-3d87-507b-953d-5ffb6c35f4e4
+# ╠═c8c0af7f-6d44-50ed-bc81-04334ae071ab
+# ╟─ff663aa9-d187-54c4-a9a5-8f9102d7b6bc
+# ╠═635efc0c-d23a-51f3-a07b-533174ff9f6a
+# ╟─4cb950cb-af53-5fd3-b36f-04609fc90ef9
+# ╠═7d8d560d-2db9-55e4-b325-77b3d6e9eb1e
+# ╟─c99f0281-30d6-5e75-a71a-6fd25b806163
+# ╠═0f29a069-774e-5480-8049-38c7fa8d1273
+# ╟─bc201a3b-a1fd-5800-81c3-91f12c637cd2
+# ╠═3f44cdb9-6399-54ed-b0a2-5f30d4206658
+# ╠═5f0263eb-cca8-5c40-bd25-bce0725b55e1
+# ╟─6b4df02a-27a7-5359-b221-5fcef94e62df
+# ╠═11ac747d-5658-5f6f-8914-e3348fa8d6d9
+# ╠═9a5ee79c-6094-5ab2-9d57-26a4d6b64831
+# ╠═ead1b97d-eddb-5a40-8abf-89518e2e9763
+# ╠═19236ef8-4d19-5203-836d-11cf53bed88a
+# ╟─56edebed-9f23-5a3b-b4d0-f7733fa431b6
+# ╠═5ef3c8ec-c708-5787-ac2a-bd701ae59727
+# ╟─752cf661-6401-5371-b5fc-466b56b395e5
+# ╠═b811bdc9-8a6e-54af-85c8-4ca33fe48957
+# ╟─484428a3-504e-529a-9e08-b1e17a6fe1b0
+# ╠═7e94f2fe-077e-5c42-876b-cdc00062b83c
+# ╟─cccae244-861e-54af-b8c8-e656066b72d9
+# ╠═7d45f2f8-3b84-5116-931c-a67b997b8f45
+# ╟─0ee5f0db-d14a-54ab-9ab4-d8c07d35d96d
+# ╠═acf71fb8-cfcb-5269-8b38-de8beb9699d7
+# ╠═393a949a-3a2d-56e6-9888-c010835fea0b
+# ╟─474a278d-bcce-58d7-a336-389506ab57f6
+# ╠═ceaf4fa9-9b52-5e5a-be46-0e18e32eae82
+# ╟─41c251f4-4acf-546d-94bc-85c8c67291ed
+# ╠═8d5728f2-e0c1-5414-b282-e8f733835e19
+# ╟─dabf1dd5-bc20-528a-9f20-020bef614fdf
+# ╠═a68837b1-77d8-5439-acff-3d98cd89a5bf
+# ╟─56a5843f-0a8a-5eb6-b5b8-644e7db7b8bc
+# ╟─2882a576-b6a6-5156-af31-3edcfddce6fa
+# ╟─dcf04bc7-0174-5301-a961-3ecc082d7916
+# ╠═76953934-cfb4-5b30-b52d-3f9e734adc3b
+# ╠═366bf9ab-aa3f-5e95-bb0d-601cf6bd7e3e
+# ╟─3cacc78c-b41a-555e-9178-24c32b493be0
+# ╠═7749f61a-a302-55f4-9ea1-1036902a65d1
+# ╟─d0bae7a1-a218-56e3-802c-321132877f68
+# ╠═bd2a139e-e968-5939-9dc9-0128cea3c6b2
+# ╟─53035c51-1284-5224-b995-3ca2a5c89b63
+# ╟─b8cc19e4-a84b-5755-b43f-536898e09f76
+# ╠═e770b846-f91e-5f0d-bce9-a1d89a29310e
+# ╟─7cbf9c49-e3e0-5d68-b12f-bbebc37c58bf
+# ╠═70be3b36-21a3-5ad8-a04a-dd27663632f8
+# ╠═3ecd2f23-1926-506a-8efa-38201f447587
+# ╠═4ac7c5b9-0ff8-5e9d-a7e2-bb820b917631
+# ╟─18d72ef3-7aca-57cc-a41f-b9b9d3248532
+# ╠═515a6573-d002-5aeb-9b5b-bcc3eeb26b72
+# ╟─8db5b720-12be-54e8-bfed-c720f4a95f16
+# ╠═fc75af27-180b-5fc0-bdcf-3758f8caa268
+# ╟─d44aa5a1-57f4-5b5f-ad38-1e421748437a
+# ╠═7aec6564-7208-5ac1-a1d9-f6b900fca880
+# ╟─d0a0a44e-cfa9-5017-b462-52aa640577ee
+# ╠═8cb27ec4-cf67-57a9-b0e7-045609372bc7
+# ╟─0bb1f96d-b235-56c3-a0ef-1805587e29e4
+# ╠═21fe4877-c638-5ec5-bc1b-f4afa0119762
+# ╟─1216c3a4-e31a-50e9-a913-3983c21f51d1
+# ╠═e7fbf8a9-88b3-5660-a323-6cd3ddd1265d
+# ╟─756cd63a-f4a4-5c19-b0ea-45568ea25504
+# ╠═a95de05b-9d67-5b74-aed0-1ddad543cf04
+# ╠═94a7638a-f286-50be-a991-26f2d00b8b47
+# ╠═5927a907-4721-534c-b874-40535d80b097
+# ╠═983100ce-151a-5259-9cad-ae7cf30130ed
+# ╟─b690d974-9c7d-5d0e-90b7-ec91e128eabd
+# ╠═73101951-f568-5c49-8543-feb336a313de
+# ╟─bc77a3da-70dc-5b44-bdda-5d0cfe7ff423
+# ╠═e6c2d5ff-f706-50a1-bdce-e33bf4a6f78e

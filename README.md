@@ -17,6 +17,8 @@ The notebooks need:
 * Julia 1.11 or later.
 * For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
+Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the DynamicHMC and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)).
+
 1. Clone this project and StatisticalRethinkingDHMCPlutoSupport into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
 
 ```
@@ -65,6 +67,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/06.3-Collider bias.jl`: the happiness models m6.9 and m6.10, and the grandparents models m6.11 and m6.12.
 * `notebooks/SR2/06.4-Confronting confounding.jl`: backdoor adjustment with m6.13 - m6.15 (simulated DAG) and m6.17, m6.18 (waffle houses).
 * `notebooks/SR2/07.1-The problem with parameters.jl`: m7.1, and the polynomials m7.1 - m7.6 of Figure 7.3 with `dhmc_quap`.
+* `notebooks/SR2/07.1b-The problem with parameters.jl`: the polynomials m7.1 - m7.6 sampled with NUTS.
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).

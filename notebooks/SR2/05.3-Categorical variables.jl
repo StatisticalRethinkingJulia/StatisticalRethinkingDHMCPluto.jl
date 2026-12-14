@@ -4,13 +4,13 @@
 using Markdown
 using InteractiveUtils
 
-# ╔═╡ 4804668d-d906-4c5f-bda4-bcb02f8115fa
+# ╔═╡ 76c82c01-5575-5d03-a1a5-dd292d9c6965
 using Pkg
 
-# ╔═╡ 03fd067d-ee68-4eec-b2cd-913bc81b0e35
+# ╔═╡ d2b51403-3e46-59ed-a6c7-922506b9e272
 Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
 
-# ╔═╡ f945fcba-74dc-4592-9eee-60d6ff0d97c9
+# ╔═╡ bc37d85c-1b61-5322-9d5a-f4efee1f82e4
 begin
 	# Notebook specific
 	using LaTeXStrings
@@ -27,13 +27,13 @@ begin
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
-# ╔═╡ 76cf84db-52af-4baf-b76d-076c355a4867
+# ╔═╡ 0477fd0b-1d35-5f02-8d5a-bddeb071f2a3
 md" ## 5.3 - Categorical variables (DynamicHMC)."
 
-# ╔═╡ 7ade4170-5cfe-4c24-a8a9-6ba9ccc289d5
+# ╔═╡ a0679015-91d5-58b1-82ac-b41362289efa
 md" ##### Set page layout for notebook."
 
-# ╔═╡ 3b5a45f7-dd6e-4cb4-8cd2-c102d13f7de9
+# ╔═╡ 8bf4cea7-affb-5672-9769-ace3cb12126e
 html"""
 <style>
 	main {
@@ -45,23 +45,23 @@ html"""
 </style>
 """
 
-# ╔═╡ 8a8f301f-881c-4078-8c9d-09fccdeb1ae0
+# ╔═╡ 626462fb-76f7-5fb4-b32f-289dd09742a7
 md" #### Julia code snippet 5.45"
 
-# ╔═╡ e45ebef6-fdb3-4d09-880e-3d36718710cf
+# ╔═╡ 35da5e13-93f2-597d-b50e-21c9ac2d4831
 begin
 	# As in the book: all rows, heights in cm
 	df = CSV.read(sr_datadir("Howell1.csv"), DataFrame; delim=';')
 	describe(df)
 end
 
-# ╔═╡ 7a12e5f6-8142-474a-895f-421250491a34
+# ╔═╡ 69dfca9a-9c8b-5988-bd85-6bbd3dc28fb1
 md" #### Julia code snippet 5.46"
 
-# ╔═╡ 951a0e11-b1c5-4d8e-832d-afa889e0cca5
+# ╔═╡ 3bdbbffb-8c4e-57ce-92e8-66689773f759
 md" Prior simulation: with an indicator variable for `male`, the prior for men is less certain than the prior for women."
 
-# ╔═╡ 93c0ab7b-3b37-45c1-af79-25bd93bedc90
+# ╔═╡ 66aa0b23-84b3-5791-8569-8f5d99ed1b70
 let
 	Random.seed!(1)
 	mu_female = rand(Normal(178, 20), 10_000)
@@ -69,7 +69,7 @@ let
 	model_summary(DataFrame(; mu_female, mu_male), [:mu_female, :mu_male])
 end
 
-# ╔═╡ b5b285ed-8b70-472c-b78e-c1c38d794a36
+# ╔═╡ aec0b662-8631-5913-8883-ff9c09e064f4
 md"""
 #### Julia code snippets 5.47 - 5.48
 
@@ -102,7 +102,7 @@ model{
 An index variable: `sex` is 1 for women and 2 for men, and `a[sex[i]]` picks the intercept of person `i`. In Julia `a` is a vector parameter, `as(Vector, 2)`, indexed the same way. The DynamicHMC model only needs the data the model block uses; the draws of `a` are named `a.1` and `a.2`, as in Stan's `posterior_df`.
 """
 
-# ╔═╡ 63eb85f1-6fe3-4ec7-8b71-5722918b32a5
+# ╔═╡ 66d01a7f-b62a-5b2d-99dc-20f994e094a0
 begin
 	struct M5_8
 		height::Vector{Float64}
@@ -121,7 +121,7 @@ begin
 	t5_8 = as((a = as(Vector, 2), sigma = as(Real, 0, 50)))
 end;
 
-# ╔═╡ b6d894ea-ecc0-4a06-9017-8ef94705757e
+# ╔═╡ 581052b7-9652-53bd-aba8-550e17bef9b1
 begin
 	howell1 = copy(df)
 	howell1[!, :sex] = [howell1[i, :male] == 1 ? 2 : 1 for i in 1:size(howell1, 1)]
@@ -129,32 +129,32 @@ begin
 	dhmc_summary(r5_8)
 end
 
-# ╔═╡ 3a6a34ea-fddd-45fd-85eb-18b51565cb0a
+# ╔═╡ babfcb14-2337-54c0-9feb-df4b2e2a5e4c
 begin
 	post5_8 = posterior_df(r5_8)
 	ms5_8 = model_summary(post5_8, [Symbol("a.1"), Symbol("a.2"), :sigma])
 end
 
-# ╔═╡ fd3e5812-b29b-431b-926e-a0424bef9679
+# ╔═╡ ec59eba7-1d4a-5829-956e-dc3ff8947f03
 md" R: `a[1]` 134.91 (sd 1.61), `a[2]` 142.58 (sd 1.70), `sigma` 27.31 (sd 0.83)."
 
-# ╔═╡ 4150ada8-44be-4650-bc19-91351edc952b
+# ╔═╡ 0fff3334-7202-5727-9a8d-64585f609a83
 md" #### Julia code snippet 5.49"
 
-# ╔═╡ bc2a805f-da91-4593-87f3-95fdd64dd3a4
+# ╔═╡ 2eb97a44-2f43-5390-abbe-d00ab628298d
 md" The expected difference between the heights of women and men (the contrast)."
 
-# ╔═╡ 27764d0b-0c36-4444-a2a0-dbffe56f5edb
+# ╔═╡ d5707288-4d84-5197-ad87-6fd48348363e
 let
 	post = copy(post5_8)
 	post.diff_fm = post[:, "a.1"] .- post[:, "a.2"]
 	model_summary(post, [Symbol("a.1"), Symbol("a.2"), :sigma, :diff_fm])
 end
 
-# ╔═╡ 83b724c6-3240-473f-bca0-83dc9af7c0ea
+# ╔═╡ 356795df-dce2-504d-9717-e3f521649b41
 md" #### Many categories."
 
-# ╔═╡ dae5c1d7-43e1-41ad-adb8-2edffe7939a4
+# ╔═╡ 73530d3e-edbf-56e9-b0a9-887adc5de04d
 begin
 	milk = CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';')
 	# As R's `as.integer(d$clade)`: clades numbered in alphabetical order
@@ -164,13 +164,13 @@ begin
 	milk
 end
 
-# ╔═╡ 41074eca-88c3-4953-bba4-930382d3fddf
+# ╔═╡ b2ef3e76-1efd-5d3a-943f-5d250bf1395a
 milk[:, [:clade_id, :kcal_per_g]]
 
-# ╔═╡ bfd7f385-72a2-4f1e-a497-7bd28e7fb7c1
+# ╔═╡ b01c0b8f-393a-5bbc-a2ea-e563a9c1df38
 md" #### Many categories."
 
-# ╔═╡ cf51cb00-ee1d-4263-8f34-f15910650b89
+# ╔═╡ 3d23d057-d996-5883-85b4-662e8263d577
 begin
 	milk = CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';')
 	# As R's `as.integer(d$clade)`: clades numbered in alphabetical order
@@ -180,10 +180,10 @@ begin
 	milk
 end
 
-# ╔═╡ bf3f13fc-7a3a-4d5e-a86e-a883bc86e508
+# ╔═╡ 04a0716a-1711-5de4-80fe-a45af46c5879
 milk[:, [:clade_id, :kcal_per_g]]
 
-# ╔═╡ ab60e2c2-94f8-442e-976d-216277356c94
+# ╔═╡ d9fda400-8671-5b08-a1be-7889285ea607
 md"""
 The Stan model m5.9 of the CmdStan notebook, with one intercept per clade:
 
@@ -210,7 +210,7 @@ model{
 ```
 """
 
-# ╔═╡ 512d22d2-31c7-47ec-8e98-5e3f414be384
+# ╔═╡ 08c9fac3-4e70-5dd5-9d26-67bf89c9322d
 begin
 	struct M5_9
 		K::Vector{Float64}
@@ -227,49 +227,49 @@ begin
 	end
 end;
 
-# ╔═╡ 09ae40a0-d5ed-4b0f-aa42-304b9df44dfe
+# ╔═╡ 2a969b75-ebdb-5208-b735-600fa417cf0a
 begin
 	t5_9 = as((a = as(Vector, length(clades)), sigma = asℝ₊))
 	r5_9 = dhmc_sample(M5_9(milk.kcal_per_g_s, milk.clade_id), t5_9; rng = Xoshiro(59))
 	dhmc_summary(r5_9)
 end
 
-# ╔═╡ b45e58ce-1cb6-4193-9e62-400e1bc65b4f
+# ╔═╡ 90b4a977-adba-5b3c-8c33-1cc15e3289d2
 begin
 	post5_9_df = posterior_df(r5_9)
 	post5_9_df
 end
 
-# ╔═╡ db62b570-aeba-4c90-bec2-3afac2754f1d
+# ╔═╡ d105b897-7449-58b4-aae1-38d7abb4ca80
 model_summary(post5_9_df, [Symbol("a.1"), Symbol("a.2"), Symbol("a.3"), Symbol("a.4"), :sigma])
 
-# ╔═╡ aff53c98-e3ff-40c5-a410-59612c05b7f9
+# ╔═╡ 7042dd34-5d25-531a-b901-ff9ec4939f8e
 md" ##### Julia code snippet 5.52: coefficient plot with the clade names."
 
-# ╔═╡ 4339fa8d-6f20-4d40-8475-1aa6ad6b545a
+# ╔═╡ cf219337-1c89-5610-8114-d55dc31f1ddb
 let
 	labels = ["a[$i]: $(clades[i])" for i in 1:4]
 	s, f = plot_model_coef(["m5.9" => post5_9_df], Symbol.("a.", 1:4); labels, title = "m5.9")
 	f
 end
 
-# ╔═╡ 64bc92db-ef70-430e-a000-dbfa17331017
+# ╔═╡ 03549698-c15c-5e29-a89e-6c6ef1ec708e
 md" #### Julia code snippet 5.53"
 
-# ╔═╡ b4c478c7-e890-4927-9a91-c53fb42cbf8c
+# ╔═╡ a1752755-36d9-5be8-a4a9-c44ee4235d6c
 md" Assign each species to one of 4 \"houses\" (Gryffindor, Hufflepuff, Ravenclaw and Slytherin), 8 per house. Julia's random numbers differ from R's, so the houses below are copied from R."
 
-# ╔═╡ e1bcb69a-c086-47e8-b87a-692f8bde83cd
+# ╔═╡ e6372d29-f9b7-553a-9a96-5526ed52c466
 begin
 	# The houses R 4.6 gives for `set.seed(63); sample(rep(1:4, each=8), size=nrow(d))`
 	milk.house = [1, 2, 3, 1, 3, 2, 1, 3, 4, 1, 4, 3, 3, 3, 1, 4, 4, 4, 2, 1, 1, 2, 3, 2, 3, 2, 1, 2, 4]
 	countmap(milk.house)
 end
 
-# ╔═╡ 35d6f5a3-3e97-4d69-8a8d-e8ae03933a5b
+# ╔═╡ 76f38129-5636-5e96-9382-896c41890cf8
 md" #### Julia code snippet 5.54"
 
-# ╔═╡ 9ab9aa7d-9e24-49f3-9f1d-e1823a949291
+# ╔═╡ a0964eb8-fa28-5f03-add5-ad4652c1e2b1
 md"""
 The Stan model m5.10 of the CmdStan notebook: two index variables, so two vector parameters.
 
@@ -294,7 +294,7 @@ model {
 ```
 """
 
-# ╔═╡ 70024bb5-d2fc-4512-8c0a-98f5b51bd5b3
+# ╔═╡ 114b7a6b-2ca0-5ac9-86f7-de2312f970a9
 begin
 	struct M5_10
 		K::Vector{Float64}
@@ -315,14 +315,14 @@ begin
 	t5_10 = as((a = as(Vector, 4), h = as(Vector, 4), sigma = asℝ₊))
 end;
 
-# ╔═╡ 5bc66d53-324d-42e3-8810-d6dd40356512
+# ╔═╡ 648a7e1c-690a-5561-8344-0303f0162333
 begin
 	r5_10 = dhmc_sample(M5_10(milk.kcal_per_g_s, milk.clade_id, milk.house), t5_10; rng = Xoshiro(510))
 	post5_10_df = posterior_df(r5_10)
 	dhmc_summary(r5_10)
 end
 
-# ╔═╡ e54379bb-2240-46e7-9657-19aa5cf1669d
+# ╔═╡ a8ad67f2-5799-5ee5-972d-45be049885f9
 let
 	houses = ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"]
 	labels = [["a[$i]: $(clades[i])" for i in 1:4]; ["h[$i]: $(houses[i])" for i in 1:4]]
@@ -331,14 +331,14 @@ let
 	f
 end
 
-# ╔═╡ 0ddc72f8-6c04-4278-a460-af0db2f55e62
+# ╔═╡ 1c4f8d6a-9657-57ae-87ed-43527136fc06
 md"""
 #### The Stan models with CmdStan.jl, for comparison
 
 The Stan models of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
-# ╔═╡ 7c0f9ab9-d095-402d-9c4b-7299ab7a24fb
+# ╔═╡ d217263b-abfc-579e-827f-598bc33628f6
 stan5_8 = "
 data{
     int N;
@@ -363,7 +363,7 @@ model{
 }
 ";
 
-# ╔═╡ 79485bda-bcd3-450f-806b-e1b0ce60a44f
+# ╔═╡ f945d861-210f-5000-891f-e6fa1287dc5d
 stan5_9 = "
 data{
   int <lower=1> N;              // Sample size
@@ -386,7 +386,7 @@ model{
 }
 ";
 
-# ╔═╡ dd3b3f89-1441-4458-b342-c74a0f5935fe
+# ╔═╡ d91492a8-4724-5b67-9905-f78e63645040
 stan5_10 = "
 data {
     int N;
@@ -407,7 +407,7 @@ model {
 }
 ";
 
-# ╔═╡ 8bb893ea-7710-4f69-bcab-7769054f29dd
+# ╔═╡ 413baebd-569c-585c-ab42-09ca2b557cbb
 stan_models = [
 	("m5.8", stan5_8, (N = size(howell1, 1), male = howell1.male, weight = howell1.weight,
 		height = howell1.height, age = howell1.age, sex = howell1.sex), post5_8),
@@ -417,65 +417,75 @@ stan_models = [
 		house = milk.house), post5_10_df),
 ]
 
-# ╔═╡ fa6da093-c1cc-40c0-a479-290f40dde407
-stan_comparison = mapreduce(vcat, stan_models) do (name, prog, data, post)
-	fit = stan(StanModel(replace(name, "." => "_") * "s", prog), Sample(); data)
-	c = compare_posteriors(post, posterior_df(fit), Symbol.(names(post)))
-	insertcols!(c, 1, :model => name)
-end
+# ╔═╡ 45b6815b-6978-5c89-921e-545b12da17d5
+stan_results = [compare_with_stan(m...) for m in stan_models];
 
-# ╔═╡ 8886e762-4951-4362-862d-d55585363987
+# ╔═╡ d66b87da-0d68-5b6a-9565-dc2f5277821e
+stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+
+# ╔═╡ 682d1e48-787c-5892-acad-75c3fd77bd08
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
-# ╔═╡ 9700fdcc-2972-49ed-97aa-7c3215581597
+# ╔═╡ 77042f4e-6919-5ada-8576-1b64de2b0a8f
 maximum(abs, stan_comparison.z)
 
+# ╔═╡ a8bb72a1-d686-5057-9c12-be36ccce3678
+md"""
+Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after another (the first run of a model includes Julia's compilation of its code). `stan_s`: the CmdStan run, 4 chains in parallel. `stan_chains_s`: Stan's own time of the 4 chains, summed, to compare with `dhmc_s`. `stan_compile_s`: compiling the Stan program (close to 0 when CmdStan.jl reuses an executable it built before).
+"""
+
+# ╔═╡ 6047891c-26c7-5f8c-b751-6b90a2833ea3
+stan_timing = DataFrame(map(r -> r.timing, stan_results))
+
 # ╔═╡ Cell order:
-# ╠═4804668d-d906-4c5f-bda4-bcb02f8115fa
-# ╠═03fd067d-ee68-4eec-b2cd-913bc81b0e35
-# ╠═f945fcba-74dc-4592-9eee-60d6ff0d97c9
-# ╟─76cf84db-52af-4baf-b76d-076c355a4867
-# ╠═7ade4170-5cfe-4c24-a8a9-6ba9ccc289d5
-# ╠═3b5a45f7-dd6e-4cb4-8cd2-c102d13f7de9
-# ╟─8a8f301f-881c-4078-8c9d-09fccdeb1ae0
-# ╠═e45ebef6-fdb3-4d09-880e-3d36718710cf
-# ╟─7a12e5f6-8142-474a-895f-421250491a34
-# ╟─951a0e11-b1c5-4d8e-832d-afa889e0cca5
-# ╠═93c0ab7b-3b37-45c1-af79-25bd93bedc90
-# ╟─b5b285ed-8b70-472c-b78e-c1c38d794a36
-# ╠═63eb85f1-6fe3-4ec7-8b71-5722918b32a5
-# ╠═b6d894ea-ecc0-4a06-9017-8ef94705757e
-# ╠═3a6a34ea-fddd-45fd-85eb-18b51565cb0a
-# ╟─fd3e5812-b29b-431b-926e-a0424bef9679
-# ╟─4150ada8-44be-4650-bc19-91351edc952b
-# ╟─bc2a805f-da91-4593-87f3-95fdd64dd3a4
-# ╠═27764d0b-0c36-4444-a2a0-dbffe56f5edb
-# ╟─83b724c6-3240-473f-bca0-83dc9af7c0ea
-# ╠═dae5c1d7-43e1-41ad-adb8-2edffe7939a4
-# ╠═41074eca-88c3-4953-bba4-930382d3fddf
-# ╟─bfd7f385-72a2-4f1e-a497-7bd28e7fb7c1
-# ╠═cf51cb00-ee1d-4263-8f34-f15910650b89
-# ╠═bf3f13fc-7a3a-4d5e-a86e-a883bc86e508
-# ╟─ab60e2c2-94f8-442e-976d-216277356c94
-# ╠═512d22d2-31c7-47ec-8e98-5e3f414be384
-# ╠═09ae40a0-d5ed-4b0f-aa42-304b9df44dfe
-# ╠═b45e58ce-1cb6-4193-9e62-400e1bc65b4f
-# ╠═db62b570-aeba-4c90-bec2-3afac2754f1d
-# ╟─aff53c98-e3ff-40c5-a410-59612c05b7f9
-# ╠═4339fa8d-6f20-4d40-8475-1aa6ad6b545a
-# ╟─64bc92db-ef70-430e-a000-dbfa17331017
-# ╟─b4c478c7-e890-4927-9a91-c53fb42cbf8c
-# ╠═e1bcb69a-c086-47e8-b87a-692f8bde83cd
-# ╟─35d6f5a3-3e97-4d69-8a8d-e8ae03933a5b
-# ╟─9ab9aa7d-9e24-49f3-9f1d-e1823a949291
-# ╠═70024bb5-d2fc-4512-8c0a-98f5b51bd5b3
-# ╠═5bc66d53-324d-42e3-8810-d6dd40356512
-# ╠═e54379bb-2240-46e7-9657-19aa5cf1669d
-# ╟─0ddc72f8-6c04-4278-a460-af0db2f55e62
-# ╠═7c0f9ab9-d095-402d-9c4b-7299ab7a24fb
-# ╠═79485bda-bcd3-450f-806b-e1b0ce60a44f
-# ╠═dd3b3f89-1441-4458-b342-c74a0f5935fe
-# ╠═8bb893ea-7710-4f69-bcab-7769054f29dd
-# ╠═fa6da093-c1cc-40c0-a479-290f40dde407
-# ╟─8886e762-4951-4362-862d-d55585363987
-# ╠═9700fdcc-2972-49ed-97aa-7c3215581597
+# ╠═76c82c01-5575-5d03-a1a5-dd292d9c6965
+# ╠═d2b51403-3e46-59ed-a6c7-922506b9e272
+# ╠═bc37d85c-1b61-5322-9d5a-f4efee1f82e4
+# ╟─0477fd0b-1d35-5f02-8d5a-bddeb071f2a3
+# ╠═a0679015-91d5-58b1-82ac-b41362289efa
+# ╠═8bf4cea7-affb-5672-9769-ace3cb12126e
+# ╟─626462fb-76f7-5fb4-b32f-289dd09742a7
+# ╠═35da5e13-93f2-597d-b50e-21c9ac2d4831
+# ╟─69dfca9a-9c8b-5988-bd85-6bbd3dc28fb1
+# ╟─3bdbbffb-8c4e-57ce-92e8-66689773f759
+# ╠═66aa0b23-84b3-5791-8569-8f5d99ed1b70
+# ╟─aec0b662-8631-5913-8883-ff9c09e064f4
+# ╠═66d01a7f-b62a-5b2d-99dc-20f994e094a0
+# ╠═581052b7-9652-53bd-aba8-550e17bef9b1
+# ╠═babfcb14-2337-54c0-9feb-df4b2e2a5e4c
+# ╟─ec59eba7-1d4a-5829-956e-dc3ff8947f03
+# ╟─0fff3334-7202-5727-9a8d-64585f609a83
+# ╟─2eb97a44-2f43-5390-abbe-d00ab628298d
+# ╠═d5707288-4d84-5197-ad87-6fd48348363e
+# ╟─356795df-dce2-504d-9717-e3f521649b41
+# ╠═73530d3e-edbf-56e9-b0a9-887adc5de04d
+# ╠═b2ef3e76-1efd-5d3a-943f-5d250bf1395a
+# ╟─b01c0b8f-393a-5bbc-a2ea-e563a9c1df38
+# ╠═3d23d057-d996-5883-85b4-662e8263d577
+# ╠═04a0716a-1711-5de4-80fe-a45af46c5879
+# ╟─d9fda400-8671-5b08-a1be-7889285ea607
+# ╠═08c9fac3-4e70-5dd5-9d26-67bf89c9322d
+# ╠═2a969b75-ebdb-5208-b735-600fa417cf0a
+# ╠═90b4a977-adba-5b3c-8c33-1cc15e3289d2
+# ╠═d105b897-7449-58b4-aae1-38d7abb4ca80
+# ╟─7042dd34-5d25-531a-b901-ff9ec4939f8e
+# ╠═cf219337-1c89-5610-8114-d55dc31f1ddb
+# ╟─03549698-c15c-5e29-a89e-6c6ef1ec708e
+# ╟─a1752755-36d9-5be8-a4a9-c44ee4235d6c
+# ╠═e6372d29-f9b7-553a-9a96-5526ed52c466
+# ╟─76f38129-5636-5e96-9382-896c41890cf8
+# ╟─a0964eb8-fa28-5f03-add5-ad4652c1e2b1
+# ╠═114b7a6b-2ca0-5ac9-86f7-de2312f970a9
+# ╠═648a7e1c-690a-5561-8344-0303f0162333
+# ╠═a8ad67f2-5799-5ee5-972d-45be049885f9
+# ╟─1c4f8d6a-9657-57ae-87ed-43527136fc06
+# ╠═d217263b-abfc-579e-827f-598bc33628f6
+# ╠═f945d861-210f-5000-891f-e6fa1287dc5d
+# ╠═d91492a8-4724-5b67-9905-f78e63645040
+# ╠═413baebd-569c-585c-ab42-09ca2b557cbb
+# ╠═45b6815b-6978-5c89-921e-545b12da17d5
+# ╠═d66b87da-0d68-5b6a-9565-dc2f5277821e
+# ╟─682d1e48-787c-5892-acad-75c3fd77bd08
+# ╠═77042f4e-6919-5ada-8576-1b64de2b0a8f
+# ╟─a8bb72a1-d686-5057-9c12-be36ccce3678
+# ╠═6047891c-26c7-5f8c-b751-6b90a2833ea3

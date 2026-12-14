@@ -20,7 +20,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 06.3 Collider bias | [x] m6.9 written out (index variable); m6.10 - m6.12 with `Regression` |
 | 06.4 Confronting confounding | [x] m6.13 - m6.15, m6.17, m6.18 with `Regression` |
 | 07.1 The problem with parameters | [x] m7.1 written out; m7.1 - m7.6 (Figure 7.3) as `Polynomial` with `dhmc_quap` |
-| 07.1b - 07.4 | [ ] |
+| 07.1b The problem with parameters | [x] m7.1 - m7.7 as `Polynomial`; m7.4, m7.5 diverge (as with Stan) |
+| 07.2 - 07.4 | [ ] |
 | 08 | [ ] |
 | 09.1 - 09.5 | [ ] |
 | 10 | no models |

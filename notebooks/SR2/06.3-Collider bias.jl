@@ -4,13 +4,13 @@
 using Markdown
 using InteractiveUtils
 
-# ╔═╡ f89c62da-fdbb-4d0a-b1a5-1f4a40696d96
+# ╔═╡ 4f63cd6b-5dda-5157-af4c-178db680ca41
 using Pkg
 
-# ╔═╡ bc353220-6879-4d9f-acba-d98842b5bd15
+# ╔═╡ 36c6a338-8fc1-56c0-b84d-bbdf4f27f36e
 Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
 
-# ╔═╡ 1a95659f-6ac0-4fb9-813c-008784b1beec
+# ╔═╡ 04d0d2c7-b15c-5322-9564-b02515381234
 begin
 	# Notebook specific
 	using GLM
@@ -26,13 +26,13 @@ begin
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
-# ╔═╡ d71ab3c7-dac3-497f-896d-45cbf2278a0d
+# ╔═╡ 6897ee2b-d7cf-54f0-b02b-98dc27d5979b
 md" ## 6.3 Collider bias (DynamicHMC)."
 
-# ╔═╡ a637a4a2-2c24-479f-8dee-f0f3838c7a47
+# ╔═╡ 52806ac8-1661-5277-bf2e-1417551c252d
 md" ##### Set page layout for notebook."
 
-# ╔═╡ 105bce96-74a4-4107-89e4-3658ab3fd450
+# ╔═╡ 4644a784-690b-58fd-b9e9-b33549264573
 html"""
 <style>
 	main {
@@ -44,10 +44,10 @@ html"""
 </style>
 """
 
-# ╔═╡ c57caf1a-2de6-453a-afb8-c04b851d8d4a
+# ╔═╡ 8f6ed8b5-6274-537e-bfc2-08cc707e8c5f
 md" ## Julia code snippet 6.21"
 
-# ╔═╡ c1571da6-191e-4a1e-b6b6-a1fc228ec29a
+# ╔═╡ a79041d6-a728-56d3-a0b2-6b80e7941c57
 function sim_happiness2(; seed=1977, n_years=1000, max_age=65, n_births=20, aom=18)
   isnothing(seed) || Random.seed!(seed)
   h = Float64[]; a = Int[]; m = Int[];
@@ -62,7 +62,7 @@ function sim_happiness2(; seed=1977, n_years=1000, max_age=65, n_births=20, aom=
   DataFrame(:age=>a, :happiness=>h, :married=>m)
 end
 
-# ╔═╡ adbcafc2-c5d1-40d7-b265-394570a571de
+# ╔═╡ 3639ec61-696f-56f5-8802-3424b554bf9e
 begin
 	df = sim_happiness()
 	# Only `married` is random. These are R's (`sim_happiness(seed = 1977)`); the rows are
@@ -84,10 +84,10 @@ begin
 	describe(df)
 end
 
-# ╔═╡ 0bd1505e-fa08-4b24-b4a3-542b4918f01c
+# ╔═╡ bc030bee-4533-5b62-a38f-d310a6b8d85c
 model_summary(df, [:age, :happiness, :married])
 
-# ╔═╡ be7d6218-0032-4e82-b266-111de722cf85
+# ╔═╡ 19f94535-da55-5934-8032-96032927dc98
 let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; xlabel="Age", ylabel="Happiness")
@@ -102,10 +102,10 @@ let
 	f
 end
 
-# ╔═╡ ad80f28a-723a-44c7-9279-9e81cca816e0
+# ╔═╡ 9e2ac1fa-25f4-5993-b178-8e5852f7cbba
 md" #### Julia code snippet 6.22"
 
-# ╔═╡ a2221ea8-4c0e-4777-9163-787a2acb754f
+# ╔═╡ 6cb6f0a8-9928-53f3-8033-6cbcd4b0cd19
 let
 	global df2 = copy(df)
 	# or `df2 = filter(row -> row[:age] > 17, df2)`
@@ -114,16 +114,16 @@ let
 	describe(df2)
 end
 
-# ╔═╡ 072ca741-3ace-417b-a0de-dee896940465
+# ╔═╡ 9a0aa582-9dfe-5f11-922b-cdc1c3ed5f60
 md" #### Julia code snippet 6.23"
 
-# ╔═╡ 06609386-6897-4002-a1c5-ff586cc92796
+# ╔═╡ 242065fc-98d4-52bf-a0ae-c6ba8ff1c0cf
 df2.mid = df2.married .+ 1;
 
-# ╔═╡ 012e6327-5a8b-405e-98d6-b3076c9b15d1
+# ╔═╡ 654245df-776a-55d0-897d-770d9d90e4b5
 md" ## Julia code snippet 6.22"
 
-# ╔═╡ d8f0f19a-6ec7-40f6-8754-8cc42d013df0
+# ╔═╡ f368b8c6-5439-54fe-9055-dcaba521933d
 md"""
 The Stan model m6.9 of the CmdStan notebook: an intercept per marriage status (index variable `mid`) and a slope for age.
 
@@ -152,7 +152,7 @@ model {
 ```
 """
 
-# ╔═╡ 43d6671f-ba1d-498e-90e8-e21ea6ffbc4a
+# ╔═╡ 51006e3d-f304-5dd7-ba0d-7ee86869a6e8
 begin
 	struct M6_9
 		happiness::Vector{Float64}
@@ -175,26 +175,26 @@ begin
 	dhmc_summary(r6_9)
 end
 
-# ╔═╡ 282d34ae-1887-44b2-9601-b60e452bccea
+# ╔═╡ 0ee5f982-b640-5624-be6c-1b6cbfcfffbe
 begin
 	post6_9_df = posterior_df(r6_9)
 	rename!(post6_9_df, Symbol("a.1") => :a_1, Symbol("a.2") => :a_2)
 	ms6_9 = model_summary(post6_9_df, [:a_1, :a_2, :bA, :sigma])
 end
 
-# ╔═╡ c14519ef-f18e-4bbc-8c6d-8ff8aaf517ef
+# ╔═╡ 15f7b56d-c2b3-5de0-9c0a-094f8911c8f0
 md" The draws of the vector `a`, as a matrix (Stan's `stan_variable(fit, :a)`):"
 
-# ╔═╡ 0e88dd53-1044-42e3-8394-93e92bc0a862
+# ╔═╡ 9d819e96-4ea7-5078-9483-78a9395583e1
 let
 	m = Matrix(post6_9_df[:, [:a_1, :a_2]])     # draws × 2
 	size(m)
 end
 
-# ╔═╡ 274b73bb-b921-441e-9726-25f63324d0cb
+# ╔═╡ c99bc2b8-1e7a-53c9-9954-4d4aac21d1f1
 md" #### Julia code snippet 6.24"
 
-# ╔═╡ 29eb99fa-2f87-4d1d-af18-a92184a48789
+# ╔═╡ 7b5223e4-ae85-5396-bda1-1aae3fe7debc
 md"""
 The Stan model m6.10 of the CmdStan notebook, without marriage status: a `Regression` with priors `Normal(0, 1)` for `a` and `Normal(0, 2)` for `bA`.
 
@@ -220,20 +220,20 @@ model {
 ```
 """
 
-# ╔═╡ 47b7987d-16b5-4660-8bba-f22f3cda3cb3
+# ╔═╡ 7dc06b21-0c2b-5899-956b-afb35690ad10
 begin
 	m6_10 = Regression(df2.happiness, (bA = df2.A,), Normal(0, 1), Normal(0, 2))
 	r6_10 = dhmc_sample(m6_10, transformation(m6_10); rng = Xoshiro(610))
 	dhmc_summary(r6_10)
 end
 
-# ╔═╡ 5cd8b1ed-f92c-4487-bec0-f2bd8991a7ef
+# ╔═╡ 2ac78383-7874-5628-b9d8-14250add67cb
 md" Conditioning on marriage, a collider of happiness and age, creates a negative association between age and happiness (m6.9); without it there is none (m6.10)."
 
-# ╔═╡ 877012d7-5272-42ee-befc-ac70bcc22ded
+# ╔═╡ c032a405-57b6-5c6b-964c-7f33bec5ee7c
 md" #### Julia code snippet 6.25 and 6.26"
 
-# ╔═╡ 586bc186-9bc6-42b9-9943-69d9d4c39ac1
+# ╔═╡ d4130c37-2c50-5950-84d8-c60fbcb8203f
 let
 	N = 200
 	b_GP = 1
@@ -318,10 +318,10 @@ let
 	global df3 = DataFrame(C = C, P = P, G = G, U = U)
 end
 
-# ╔═╡ 1c14276c-36c0-4d69-b247-142db6a75308
+# ╔═╡ 260bae65-4855-58e9-8ed4-562096e84a68
 md" #### Julia code snippet 6.27"
 
-# ╔═╡ 7c7bf4ce-0982-4d30-8944-9419912c0df6
+# ╔═╡ 41cabc54-c63b-55d0-bffa-f93ee8202112
 md"""
 The Stan model m6.11 of the CmdStan notebook, a `Regression`:
 
@@ -350,20 +350,20 @@ model {
 ```
 """
 
-# ╔═╡ 667b0a4b-8393-41e7-b863-af8c1dee27e3
+# ╔═╡ f2dcdde1-3b23-5a6f-8a8f-7655a8a49dea
 begin
 	m6_11 = Regression(df3.C, (b_PC = df3.P, b_GC = df3.G), 1.0, 1.0)
 	r6_11 = dhmc_sample(m6_11, transformation(m6_11); rng = Xoshiro(611))
 	dhmc_summary(r6_11)
 end
 
-# ╔═╡ ecbf432d-f478-4b7d-9295-4e6c4b697446
+# ╔═╡ eb8dce21-a510-5dc0-a765-76c588566f2e
 begin
 	post6_11_df = posterior_df(r6_11)
 	ms6_11_df = model_summary(post6_11_df, [:a, :b_PC, :b_GC, :sigma])
 end
 
-# ╔═╡ 2d69ab33-9e0f-40e8-ba44-34eb9a48d16f
+# ╔═╡ c1b6cd97-b573-5efd-b0bf-1a34f8d0f221
 let
 	x = -3:0.01:3
 	scale_df_cols!(df3, [:C, :P, :G, :U])
@@ -394,10 +394,10 @@ let
 	f
 end
 
-# ╔═╡ ea119e3c-b66d-4a0a-a6ef-11326ab444e7
+# ╔═╡ 45012662-cb8f-51c5-a18d-aa967f39c70e
 md" #### Julia code snippet 6.28"
 
-# ╔═╡ 39a500e5-fc0e-429c-9da8-28da6d87a2c6
+# ╔═╡ fa3a2ef1-041e-5265-a64a-adf5c266ff36
 md"""
 The Stan model m6.12 of the CmdStan notebook, with the unobserved (here: simulated, so known) neighbourhood effect `U`:
 
@@ -429,24 +429,24 @@ model {
 ```
 """
 
-# ╔═╡ a8788f02-81d1-47b3-aaf7-45b6c0623bf8
+# ╔═╡ 9265c627-5767-5f8b-b8f9-e1b43bbf01f2
 begin
 	m6_12 = Regression(df3.C, (b_PC = df3.P, b_GC = df3.G, b_U = df3.U), 1.0, 1.0)
 	r6_12 = dhmc_sample(m6_12, transformation(m6_12); rng = Xoshiro(612))
 	dhmc_summary(r6_12)
 end
 
-# ╔═╡ 57f669c9-6ffe-458f-8b82-8c0176b56841
+# ╔═╡ 0b9ecb2f-3b9b-5073-8633-775c4b1d8a17
 md" Without `U`, conditioning on the parents' education `P`, a collider of `G` and `U`, makes the direct effect of grandparents `b_GC` negative (m6.11). With `U` in the model, `b_GC` is close to its true value 0 and `b_PC` to 1 (m6.12)."
 
-# ╔═╡ 72532435-0390-4821-98b8-601054def562
+# ╔═╡ 7bfc8a8e-00b7-539d-954d-88e415738620
 md"""
 #### The Stan models with CmdStan.jl, for comparison
 
 The Stan models of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
-# ╔═╡ 8c34fc46-bd90-4e4b-8511-ebcc687da31b
+# ╔═╡ 9961588c-6d67-5f7e-9a42-28c69c44fa66
 stan6_9 = "
 data {
 	int <lower=1> N;
@@ -471,7 +471,7 @@ model {
 }
 ";
 
-# ╔═╡ 7a8faf0d-ae39-4477-ac34-bc1d4f913efa
+# ╔═╡ e3666552-5a7f-585d-88a3-95a38d9a6828
 stan6_10 = "
 data {
 	int <lower=1> N;
@@ -493,7 +493,7 @@ model {
 }
 ";
 
-# ╔═╡ df6ebd45-03d4-42ac-9000-a77b365ebd0f
+# ╔═╡ 8565b3f2-ccfe-5bed-ae3e-a98f088553b3
 stan6_11 = "
 data {
 	int N;
@@ -518,7 +518,7 @@ model {
 }
 ";
 
-# ╔═╡ fffbe90c-2307-4196-8959-7284f152841f
+# ╔═╡ e3b43b66-5f02-5bac-8a66-b21c05da0447
 stan6_12 = "
 data {
 	int N;
@@ -546,7 +546,7 @@ model {
 }
 ";
 
-# ╔═╡ c6ce866c-5daf-4c99-8847-361de05ed9b8
+# ╔═╡ 527680be-0633-5466-a853-1a181981a3f3
 stan_models = [
 	("m6.9", stan6_9, (N = nrow(df2), k = 2, happiness = df2.happiness, A = df2.A, mid = df2.mid),
 		posterior_df(r6_9)),
@@ -555,62 +555,72 @@ stan_models = [
 	("m6.12", stan6_12, (N = nrow(df3), P = df3.P, G = df3.G, C = df3.C, U = df3.U), posterior_df(r6_12)),
 ]
 
-# ╔═╡ 5f64e894-8c2f-4d94-8071-e3405fabddba
-stan_comparison = mapreduce(vcat, stan_models) do (name, prog, data, post)
-	fit = stan(StanModel(replace(name, "." => "_") * "s", prog), Sample(); data)
-	c = compare_posteriors(post, posterior_df(fit), Symbol.(names(post)))
-	insertcols!(c, 1, :model => name)
-end
+# ╔═╡ 5debba01-0280-5bbf-8e40-267ee490452b
+stan_results = [compare_with_stan(m...) for m in stan_models];
 
-# ╔═╡ 676aba97-684d-4819-ae4c-e686f6260aab
+# ╔═╡ fc264251-27c3-56c1-b469-9b7a62ca813c
+stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+
+# ╔═╡ baa7251b-1a5b-59b7-8872-5cb24ed9caf5
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
-# ╔═╡ 4392a0b3-8744-4529-9cc2-8b245cdf822e
+# ╔═╡ 7904599b-27e4-5d17-8669-5018d81028ef
 maximum(abs, stan_comparison.z)
 
+# ╔═╡ 58422054-1ba9-5c29-b426-22986a55efe5
+md"""
+Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after another (the first run of a model includes Julia's compilation of its code). `stan_s`: the CmdStan run, 4 chains in parallel. `stan_chains_s`: Stan's own time of the 4 chains, summed, to compare with `dhmc_s`. `stan_compile_s`: compiling the Stan program (close to 0 when CmdStan.jl reuses an executable it built before).
+"""
+
+# ╔═╡ aaf08842-ffe9-5329-884b-471a14575a34
+stan_timing = DataFrame(map(r -> r.timing, stan_results))
+
 # ╔═╡ Cell order:
-# ╠═f89c62da-fdbb-4d0a-b1a5-1f4a40696d96
-# ╠═bc353220-6879-4d9f-acba-d98842b5bd15
-# ╠═1a95659f-6ac0-4fb9-813c-008784b1beec
-# ╟─d71ab3c7-dac3-497f-896d-45cbf2278a0d
-# ╟─a637a4a2-2c24-479f-8dee-f0f3838c7a47
-# ╠═105bce96-74a4-4107-89e4-3658ab3fd450
-# ╟─c57caf1a-2de6-453a-afb8-c04b851d8d4a
-# ╠═c1571da6-191e-4a1e-b6b6-a1fc228ec29a
-# ╠═adbcafc2-c5d1-40d7-b265-394570a571de
-# ╠═0bd1505e-fa08-4b24-b4a3-542b4918f01c
-# ╠═be7d6218-0032-4e82-b266-111de722cf85
-# ╟─ad80f28a-723a-44c7-9279-9e81cca816e0
-# ╠═a2221ea8-4c0e-4777-9163-787a2acb754f
-# ╟─072ca741-3ace-417b-a0de-dee896940465
-# ╠═06609386-6897-4002-a1c5-ff586cc92796
-# ╟─012e6327-5a8b-405e-98d6-b3076c9b15d1
-# ╟─d8f0f19a-6ec7-40f6-8754-8cc42d013df0
-# ╠═43d6671f-ba1d-498e-90e8-e21ea6ffbc4a
-# ╠═282d34ae-1887-44b2-9601-b60e452bccea
-# ╟─c14519ef-f18e-4bbc-8c6d-8ff8aaf517ef
-# ╠═0e88dd53-1044-42e3-8394-93e92bc0a862
-# ╟─274b73bb-b921-441e-9726-25f63324d0cb
-# ╟─29eb99fa-2f87-4d1d-af18-a92184a48789
-# ╠═47b7987d-16b5-4660-8bba-f22f3cda3cb3
-# ╟─5cd8b1ed-f92c-4487-bec0-f2bd8991a7ef
-# ╟─877012d7-5272-42ee-befc-ac70bcc22ded
-# ╠═586bc186-9bc6-42b9-9943-69d9d4c39ac1
-# ╟─1c14276c-36c0-4d69-b247-142db6a75308
-# ╟─7c7bf4ce-0982-4d30-8944-9419912c0df6
-# ╠═667b0a4b-8393-41e7-b863-af8c1dee27e3
-# ╠═ecbf432d-f478-4b7d-9295-4e6c4b697446
-# ╠═2d69ab33-9e0f-40e8-ba44-34eb9a48d16f
-# ╟─ea119e3c-b66d-4a0a-a6ef-11326ab444e7
-# ╟─39a500e5-fc0e-429c-9da8-28da6d87a2c6
-# ╠═a8788f02-81d1-47b3-aaf7-45b6c0623bf8
-# ╟─57f669c9-6ffe-458f-8b82-8c0176b56841
-# ╟─72532435-0390-4821-98b8-601054def562
-# ╠═8c34fc46-bd90-4e4b-8511-ebcc687da31b
-# ╠═7a8faf0d-ae39-4477-ac34-bc1d4f913efa
-# ╠═df6ebd45-03d4-42ac-9000-a77b365ebd0f
-# ╠═fffbe90c-2307-4196-8959-7284f152841f
-# ╠═c6ce866c-5daf-4c99-8847-361de05ed9b8
-# ╠═5f64e894-8c2f-4d94-8071-e3405fabddba
-# ╟─676aba97-684d-4819-ae4c-e686f6260aab
-# ╠═4392a0b3-8744-4529-9cc2-8b245cdf822e
+# ╠═4f63cd6b-5dda-5157-af4c-178db680ca41
+# ╠═36c6a338-8fc1-56c0-b84d-bbdf4f27f36e
+# ╠═04d0d2c7-b15c-5322-9564-b02515381234
+# ╟─6897ee2b-d7cf-54f0-b02b-98dc27d5979b
+# ╟─52806ac8-1661-5277-bf2e-1417551c252d
+# ╠═4644a784-690b-58fd-b9e9-b33549264573
+# ╟─8f6ed8b5-6274-537e-bfc2-08cc707e8c5f
+# ╠═a79041d6-a728-56d3-a0b2-6b80e7941c57
+# ╠═3639ec61-696f-56f5-8802-3424b554bf9e
+# ╠═bc030bee-4533-5b62-a38f-d310a6b8d85c
+# ╠═19f94535-da55-5934-8032-96032927dc98
+# ╟─9e2ac1fa-25f4-5993-b178-8e5852f7cbba
+# ╠═6cb6f0a8-9928-53f3-8033-6cbcd4b0cd19
+# ╟─9a0aa582-9dfe-5f11-922b-cdc1c3ed5f60
+# ╠═242065fc-98d4-52bf-a0ae-c6ba8ff1c0cf
+# ╟─654245df-776a-55d0-897d-770d9d90e4b5
+# ╟─f368b8c6-5439-54fe-9055-dcaba521933d
+# ╠═51006e3d-f304-5dd7-ba0d-7ee86869a6e8
+# ╠═0ee5f982-b640-5624-be6c-1b6cbfcfffbe
+# ╟─15f7b56d-c2b3-5de0-9c0a-094f8911c8f0
+# ╠═9d819e96-4ea7-5078-9483-78a9395583e1
+# ╟─c99bc2b8-1e7a-53c9-9954-4d4aac21d1f1
+# ╟─7b5223e4-ae85-5396-bda1-1aae3fe7debc
+# ╠═7dc06b21-0c2b-5899-956b-afb35690ad10
+# ╟─2ac78383-7874-5628-b9d8-14250add67cb
+# ╟─c032a405-57b6-5c6b-964c-7f33bec5ee7c
+# ╠═d4130c37-2c50-5950-84d8-c60fbcb8203f
+# ╟─260bae65-4855-58e9-8ed4-562096e84a68
+# ╟─41cabc54-c63b-55d0-bffa-f93ee8202112
+# ╠═f2dcdde1-3b23-5a6f-8a8f-7655a8a49dea
+# ╠═eb8dce21-a510-5dc0-a765-76c588566f2e
+# ╠═c1b6cd97-b573-5efd-b0bf-1a34f8d0f221
+# ╟─45012662-cb8f-51c5-a18d-aa967f39c70e
+# ╟─fa3a2ef1-041e-5265-a64a-adf5c266ff36
+# ╠═9265c627-5767-5f8b-b8f9-e1b43bbf01f2
+# ╟─0b9ecb2f-3b9b-5073-8633-775c4b1d8a17
+# ╟─7bfc8a8e-00b7-539d-954d-88e415738620
+# ╠═9961588c-6d67-5f7e-9a42-28c69c44fa66
+# ╠═e3666552-5a7f-585d-88a3-95a38d9a6828
+# ╠═8565b3f2-ccfe-5bed-ae3e-a98f088553b3
+# ╠═e3b43b66-5f02-5bac-8a66-b21c05da0447
+# ╠═527680be-0633-5466-a853-1a181981a3f3
+# ╠═5debba01-0280-5bbf-8e40-267ee490452b
+# ╠═fc264251-27c3-56c1-b469-9b7a62ca813c
+# ╟─baa7251b-1a5b-59b7-8872-5cb24ed9caf5
+# ╠═7904599b-27e4-5d17-8669-5018d81028ef
+# ╟─58422054-1ba9-5c29-b426-22986a55efe5
+# ╠═aaf08842-ffe9-5329-884b-471a14575a34

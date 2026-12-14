@@ -4,13 +4,13 @@
 using Markdown
 using InteractiveUtils
 
-# ╔═╡ 68ca3c2e-ac58-4463-b20d-0aa77613f11d
+# ╔═╡ 2597a6fd-b730-5438-b5b3-fa9848649feb
 using Pkg
 
-# ╔═╡ 69c11bfd-ea51-4410-a6f6-e74896c327cd
+# ╔═╡ 202f541a-17b2-5009-8636-8736354c772b
 Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
 
-# ╔═╡ 6be5b45f-1577-46e7-938d-04ecfa870dfd
+# ╔═╡ f13763bf-7810-50b8-95a0-88b4b1528acd
 begin
 	using GLM
 	using CairoMakie
@@ -19,77 +19,77 @@ begin
 	using StatisticalRethinkingDHMCPlutoSupport
 end;
 
-# ╔═╡ 69417c31-e7af-4998-9f75-ed5687567074
+# ╔═╡ ff95fe54-e60f-5d19-8100-10f6e8ba6a47
 md" ## Chapter 0 - Preface of Statistical Rethinking (DynamicHMC)."
 
-# ╔═╡ 524a3e87-c8f9-4bdd-b086-cfee22c170b9
+# ╔═╡ 94bb3f68-a837-5ae7-8cba-8e2c3472c35d
 md" ##### Set page layout for notebook."
 
-# ╔═╡ 9869b6f2-78d2-45ae-b6e5-0c17c2a40898
+# ╔═╡ 840a58b2-094c-5348-ab27-1f88f662c3d5
 notebook_layout()
 
-# ╔═╡ ac583844-891e-4e80-b993-df8c0d33aad8
+# ╔═╡ f2a16f68-e8c8-514d-8f41-3f47b6be22a0
 md" #### Julia code snippet 0.5"
 
-# ╔═╡ 6bfe5b82-0be1-4633-a0e6-c24073b9c887
+# ╔═╡ f9e296e8-a398-50a4-b77f-b3b459ed8c0b
 md" Snippet 0.5 installs R's `rethinking` package. Here the packages are loaded in the first cells of the notebook."
 
-# ╔═╡ 8a0cf0a9-f1b2-431b-a88f-152bf6f3df95
+# ╔═╡ 11ec91cf-3653-5ac7-9a20-019cec3547b2
 md" #### Julia code snippet 0.1"
 
-# ╔═╡ afdad909-5746-476e-a57e-9ab76381b3af
+# ╔═╡ 1275b9fa-e7f4-5258-b68a-45f6fb0dbc5a
 "All models are wrong, but some are useful!"
 
-# ╔═╡ b8a4545b-eafa-4393-89c7-90f3016768da
+# ╔═╡ 80f946ca-63c9-57dd-ae36-b5dad5e187b4
 println("All models are wrong, but some are useful!")
 
-# ╔═╡ 983645c3-4f3d-4b7b-ac47-39614c195d09
+# ╔═╡ 0f5cde9c-8716-5d56-8bce-0feec0194e28
 md" #### Julia code snippet 0.2"
 
-# ╔═╡ c70a15ab-fe37-4e26-a551-3e6cde55c222
+# ╔═╡ efea2fe8-b931-5d3e-98c8-2be58323a117
 begin
 	x = range(1, 2, length=2)
 	x = x .* 10 .|> log |> sum |> exp
 end
 
-# ╔═╡ be7119be-f9cf-451e-87b0-d2bf84b78f88
+# ╔═╡ dc4bc7a5-e93e-5246-9130-e500c6e00d97
 md" #### Julia code snippet 0.3"
 
-# ╔═╡ 19fdb69e-60fc-43ff-a5f1-2774ffafde69
+# ╔═╡ 5120ffaa-8179-5701-9f62-4321dd26c510
 let
 	p₁ = log(0.01^200)
 	p₂ = 200 * log(0.01)
 	[p₁, p₂]
 end
 
-# ╔═╡ 3978fc3b-b317-4fe5-8ab3-62d19eea3e25
+# ╔═╡ dc48b155-51fd-5423-9737-56e591b7ed89
 md" #### Julia code snippet 0.4"
 
-# ╔═╡ 9cc6a84b-b97a-4a93-a6b4-a607b7ccc1fc
+# ╔═╡ fe0330ae-3f73-55aa-9559-dabf76ec3a16
 cars = CSV.read(sr_datadir("cars.csv"), DataFrame)
 
-# ╔═╡ a2f21bca-e452-48d1-bcb0-8518e53bc9b2
+# ╔═╡ f6c739a7-4613-519d-98d7-23e01330edab
 md" ##### Use GLM."
 
-# ╔═╡ 2f368437-437c-4c91-92b0-845ef28d3667
+# ╔═╡ 8d7e0382-80fa-5a61-9d01-4b3740a7401b
 cars_lm = lm(@formula(dist ~ speed), cars)
 
-# ╔═╡ a2ca1992-477e-445c-9a38-17d53858721d
+# ╔═╡ e25e2ab7-328c-5d8e-a106-49dbcc27ca5b
 residuals(cars_lm)
 
-# ╔═╡ ac138a4b-8713-44af-a6bc-153265801840
+# ╔═╡ a5cc3d61-aab7-5d00-a389-688916ea6a42
 mad(residuals(cars_lm))
 
-# ╔═╡ 5455029e-dd85-4fd7-8019-724146d0d704
+# ╔═╡ 2a15778f-6f0f-5458-afe6-56e0bd978e53
 std(residuals(cars_lm))
 
-# ╔═╡ d1ea22e8-806e-42cc-8e67-94b5258a0c83
+# ╔═╡ f157b2ea-3222-531c-bba2-f167484e3e43
 coef(cars_lm)
 
-# ╔═╡ fdc0e232-caeb-4432-a6e0-8e92c3be8e3f
+# ╔═╡ cda82eb1-fe00-50b8-8fae-3b98a62c8feb
 figure_size = (600, 450)
 
-# ╔═╡ e46413ea-59fd-48c1-a7a5-bae3588396f3
+# ╔═╡ d587c4b1-fac3-5c21-a496-82a9223ed2be
 let
 	fig = Figure(; size = figure_size)
 	xlabel = "Speed"
@@ -113,7 +113,7 @@ let
 	fig
 end
 
-# ╔═╡ 6b83122d-3ef1-4d84-92b6-22533a559aa4
+# ╔═╡ 879eb67b-2907-5404-a760-aaed990ddeda
 md"""
 ##### The same regression as a Bayesian model.
 
@@ -148,7 +148,7 @@ The DynamicHMC translation. The `data` block becomes the fields of a struct and 
 `a` and `b` are declared without bounds, but their uniform priors give a log density of minus infinity outside (-20, 20) and (1, 10): Stan's sampler rejects such proposals. In the translation the bounds move into the transformation, `as(Real, -20, 20)` and `as(Real, 1, 10)`, so the sampler never proposes them. The posterior is the same. This matters here: the least squares intercept, -17.6, is close to the bound of -20.
 """
 
-# ╔═╡ 5da80f66-5e41-4348-9d7d-5fc8c0964220
+# ╔═╡ a108efcd-3be3-5f36-becc-fd569fd412ac
 begin
 	struct M0_0
 		speed::Vector{Float64}
@@ -167,38 +167,38 @@ begin
 	t0_0 = as((a = as(Real, -20, 20), b = as(Real, 1, 10), sigma = asℝ₊))
 end;
 
-# ╔═╡ 7b5ee87c-d58e-4c0f-8d41-ca7b66184ad2
+# ╔═╡ edaf158f-a885-57a1-a0c9-41cba032216d
 begin
 	m0_0 = M0_0(cars.speed, cars.dist)
 	r0_0 = dhmc_sample(m0_0, t0_0; rng = Xoshiro(1))
 	dhmc_summary(r0_0)
 end
 
-# ╔═╡ 288d892d-5607-450c-b42f-54bcf0234882
+# ╔═╡ 26ddb2a6-23ff-50e8-a716-01cba2975f6e
 tree_summary(r0_0)
 
-# ╔═╡ f23940df-da06-4387-814c-cfb9938c83c4
+# ╔═╡ 47eb9dfd-f224-5271-b1db-c177e643865e
 begin
 	post0_0 = posterior_df(r0_0)
 	ms0_0 = model_summary(post0_0, [:a, :b, :sigma])
 end
 
-# ╔═╡ c81acaf1-497e-4a8f-a9f5-304b82cd9df0
+# ╔═╡ 95ef4e60-9b3c-5a09-b3bc-fa819286a0cd
 post0_0
 
-# ╔═╡ 52c014c4-571f-4a46-9cce-aeb695fb85ae
+# ╔═╡ 0e196be1-e2f0-53a2-8d32-9da09e6fabf7
 md" ##### Extract mean a and b params."
 
-# ╔═╡ 3c2106bd-6bd1-46b0-b8f1-824bb6c7d28d
+# ╔═╡ 8279d078-d046-56fe-abcc-12672d94b336
 mean_a, mean_b, mean_sigma = ms0_0[:, :mean]
 
-# ╔═╡ f55dba0f-057a-4bf1-be3c-f71b465f60cb
+# ╔═╡ cef339ed-b241-53c2-9e2d-b0b4f1176682
 mean(Array(post0_0); dims=1)
 
-# ╔═╡ 166c0bf5-647f-40df-b231-959fbdc4e020
+# ╔═╡ fc7bcad5-8738-53c2-83ca-ac27c8c792ab
 md" ##### Plot residuals."
 
-# ╔═╡ 3091a303-7f38-4478-bb33-9edd4bb20ebc
+# ╔═╡ a712d141-8df5-50b1-ad26-b8131c9226a3
 let
 	f = Figure(; size = figure_size)
 	ax = Axis(f[1, 1]; title = "Speed vs residual of predicted distance", xlabel = "Speed", ylabel = "Model residual")
@@ -211,7 +211,7 @@ let
 	f
 end
 
-# ╔═╡ 7b754643-6497-4f2b-b780-2fd44b72711e
+# ╔═╡ c87f0b30-05ed-5261-be88-34a37284cea9
 let
 	fig = Figure(; size = figure_size)
 	xlabel = "Speed"
@@ -238,19 +238,19 @@ let
 	fig
 end
 
-# ╔═╡ c2bad864-f471-43ed-b319-63ef4123ff6f
+# ╔═╡ 97d76c11-ca6c-53e2-86da-350dff5e57b9
 md"""
 The Bayesian line is flatter than the least squares line: the prior on `a` keeps the intercept above -20, and the `exponential(1)` prior on `sigma` pulls it below the residual standard deviation of about 15.
 """
 
-# ╔═╡ 8030849c-12c4-42ff-863b-f504e7c5e09c
+# ╔═╡ 89eb6cb0-c5ae-533f-921a-07f10cd96e11
 md"""
 #### m0.0 with CmdStan.jl, for comparison
 
 Stan's NUTS on `stan0_0`. Needs a CmdStan installation (see the README).
 """
 
-# ╔═╡ 100cea50-1dd9-42b6-ada5-b3eeb305017a
+# ╔═╡ f4b6ba60-ac46-5856-8565-a11369b4f79e
 stan0_0 = "
 data {
 	int N;
@@ -274,16 +274,16 @@ model {
 	dist ~ normal(mu, sigma);
 }";
 
-# ╔═╡ 2a9cffba-4b6e-46e1-8200-63bd41c49bdc
+# ╔═╡ 1616ae71-c3cb-56c5-977b-99ec06bd7f6e
 begin
 	data = (N = length(cars.speed), speed = cars.speed, dist = cars.dist)
-	m0_0s = StanModel("m0_0s", stan0_0)
-	fit0_0s = stan(m0_0s, Sample(); data)
+	res0_0 = compare_with_stan("m0.0", stan0_0, data, post0_0)
+	fit0_0s = res0_0.fit
 	post0_0s = posterior_df(fit0_0s)
-	compare_posteriors(post0_0, post0_0s)
+	res0_0.comparison
 end
 
-# ╔═╡ 6a48f38e-4654-4de7-94da-9aabea53e04d
+# ╔═╡ c55f1a99-b088-5697-ac18-9009de10268c
 let
 	f = Figure(; size = (1100, 400))
 	for (i, p) in enumerate([:a, :b, :sigma])
@@ -295,46 +295,56 @@ let
 	f
 end
 
+# ╔═╡ a64e5412-fac6-5a02-83a1-abdc03a6f37f
+md"""
+Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after another (the first run of a model includes Julia's compilation of its code). `stan_s`: the CmdStan run, 4 chains in parallel. `stan_chains_s`: Stan's own time of the 4 chains, summed, to compare with `dhmc_s`. `stan_compile_s`: compiling the Stan program (close to 0 when CmdStan.jl reuses an executable it built before).
+"""
+
+# ╔═╡ fa402397-df06-5843-af04-5fa882039920
+stan_timing = DataFrame([res0_0.timing])
+
 # ╔═╡ Cell order:
-# ╠═68ca3c2e-ac58-4463-b20d-0aa77613f11d
-# ╠═69c11bfd-ea51-4410-a6f6-e74896c327cd
-# ╠═6be5b45f-1577-46e7-938d-04ecfa870dfd
-# ╟─69417c31-e7af-4998-9f75-ed5687567074
-# ╟─524a3e87-c8f9-4bdd-b086-cfee22c170b9
-# ╠═9869b6f2-78d2-45ae-b6e5-0c17c2a40898
-# ╟─ac583844-891e-4e80-b993-df8c0d33aad8
-# ╟─6bfe5b82-0be1-4633-a0e6-c24073b9c887
-# ╟─8a0cf0a9-f1b2-431b-a88f-152bf6f3df95
-# ╠═afdad909-5746-476e-a57e-9ab76381b3af
-# ╠═b8a4545b-eafa-4393-89c7-90f3016768da
-# ╟─983645c3-4f3d-4b7b-ac47-39614c195d09
-# ╠═c70a15ab-fe37-4e26-a551-3e6cde55c222
-# ╟─be7119be-f9cf-451e-87b0-d2bf84b78f88
-# ╠═19fdb69e-60fc-43ff-a5f1-2774ffafde69
-# ╟─3978fc3b-b317-4fe5-8ab3-62d19eea3e25
-# ╠═9cc6a84b-b97a-4a93-a6b4-a607b7ccc1fc
-# ╟─a2f21bca-e452-48d1-bcb0-8518e53bc9b2
-# ╠═2f368437-437c-4c91-92b0-845ef28d3667
-# ╠═a2ca1992-477e-445c-9a38-17d53858721d
-# ╠═ac138a4b-8713-44af-a6bc-153265801840
-# ╠═5455029e-dd85-4fd7-8019-724146d0d704
-# ╠═d1ea22e8-806e-42cc-8e67-94b5258a0c83
-# ╠═fdc0e232-caeb-4432-a6e0-8e92c3be8e3f
-# ╠═e46413ea-59fd-48c1-a7a5-bae3588396f3
-# ╟─6b83122d-3ef1-4d84-92b6-22533a559aa4
-# ╠═5da80f66-5e41-4348-9d7d-5fc8c0964220
-# ╠═7b5ee87c-d58e-4c0f-8d41-ca7b66184ad2
-# ╠═288d892d-5607-450c-b42f-54bcf0234882
-# ╠═f23940df-da06-4387-814c-cfb9938c83c4
-# ╠═c81acaf1-497e-4a8f-a9f5-304b82cd9df0
-# ╟─52c014c4-571f-4a46-9cce-aeb695fb85ae
-# ╠═3c2106bd-6bd1-46b0-b8f1-824bb6c7d28d
-# ╠═f55dba0f-057a-4bf1-be3c-f71b465f60cb
-# ╟─166c0bf5-647f-40df-b231-959fbdc4e020
-# ╠═3091a303-7f38-4478-bb33-9edd4bb20ebc
-# ╠═7b754643-6497-4f2b-b780-2fd44b72711e
-# ╟─c2bad864-f471-43ed-b319-63ef4123ff6f
-# ╟─8030849c-12c4-42ff-863b-f504e7c5e09c
-# ╠═100cea50-1dd9-42b6-ada5-b3eeb305017a
-# ╠═2a9cffba-4b6e-46e1-8200-63bd41c49bdc
-# ╠═6a48f38e-4654-4de7-94da-9aabea53e04d
+# ╠═2597a6fd-b730-5438-b5b3-fa9848649feb
+# ╠═202f541a-17b2-5009-8636-8736354c772b
+# ╠═f13763bf-7810-50b8-95a0-88b4b1528acd
+# ╟─ff95fe54-e60f-5d19-8100-10f6e8ba6a47
+# ╟─94bb3f68-a837-5ae7-8cba-8e2c3472c35d
+# ╠═840a58b2-094c-5348-ab27-1f88f662c3d5
+# ╟─f2a16f68-e8c8-514d-8f41-3f47b6be22a0
+# ╟─f9e296e8-a398-50a4-b77f-b3b459ed8c0b
+# ╟─11ec91cf-3653-5ac7-9a20-019cec3547b2
+# ╠═1275b9fa-e7f4-5258-b68a-45f6fb0dbc5a
+# ╠═80f946ca-63c9-57dd-ae36-b5dad5e187b4
+# ╟─0f5cde9c-8716-5d56-8bce-0feec0194e28
+# ╠═efea2fe8-b931-5d3e-98c8-2be58323a117
+# ╟─dc4bc7a5-e93e-5246-9130-e500c6e00d97
+# ╠═5120ffaa-8179-5701-9f62-4321dd26c510
+# ╟─dc48b155-51fd-5423-9737-56e591b7ed89
+# ╠═fe0330ae-3f73-55aa-9559-dabf76ec3a16
+# ╟─f6c739a7-4613-519d-98d7-23e01330edab
+# ╠═8d7e0382-80fa-5a61-9d01-4b3740a7401b
+# ╠═e25e2ab7-328c-5d8e-a106-49dbcc27ca5b
+# ╠═a5cc3d61-aab7-5d00-a389-688916ea6a42
+# ╠═2a15778f-6f0f-5458-afe6-56e0bd978e53
+# ╠═f157b2ea-3222-531c-bba2-f167484e3e43
+# ╠═cda82eb1-fe00-50b8-8fae-3b98a62c8feb
+# ╠═d587c4b1-fac3-5c21-a496-82a9223ed2be
+# ╟─879eb67b-2907-5404-a760-aaed990ddeda
+# ╠═a108efcd-3be3-5f36-becc-fd569fd412ac
+# ╠═edaf158f-a885-57a1-a0c9-41cba032216d
+# ╠═26ddb2a6-23ff-50e8-a716-01cba2975f6e
+# ╠═47eb9dfd-f224-5271-b1db-c177e643865e
+# ╠═95ef4e60-9b3c-5a09-b3bc-fa819286a0cd
+# ╟─0e196be1-e2f0-53a2-8d32-9da09e6fabf7
+# ╠═8279d078-d046-56fe-abcc-12672d94b336
+# ╠═cef339ed-b241-53c2-9e2d-b0b4f1176682
+# ╟─fc7bcad5-8738-53c2-83ca-ac27c8c792ab
+# ╠═a712d141-8df5-50b1-ad26-b8131c9226a3
+# ╠═c87f0b30-05ed-5261-be88-34a37284cea9
+# ╟─97d76c11-ca6c-53e2-86da-350dff5e57b9
+# ╟─89eb6cb0-c5ae-533f-921a-07f10cd96e11
+# ╠═f4b6ba60-ac46-5856-8565-a11369b4f79e
+# ╠═1616ae71-c3cb-56c5-977b-99ec06bd7f6e
+# ╠═c55f1a99-b088-5697-ac18-9009de10268c
+# ╟─a64e5412-fac6-5a02-83a1-abdc03a6f37f
+# ╠═fa402397-df06-5843-af04-5fa882039920

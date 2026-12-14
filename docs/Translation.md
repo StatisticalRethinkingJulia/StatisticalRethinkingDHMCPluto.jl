@@ -17,8 +17,17 @@ written on the constrained scale, exactly as in Stan.
 
 Each Stan model of the CmdStan notebook is shown as Stan code in a markdown
 cell, directly followed by the cell with its DynamicHMC model. The Stan
-programs themselves are run at the end of the notebook, to compare the
-posteriors.
+programs themselves are run at the end of the notebook with
+`compare_with_stan`, to compare the posteriors. The notebook ends with
+`stan_timing`, the elapsed times of both runs:
+
+* `dhmc_s`: the DynamicHMC run, 4 chains one after another. The first run of
+  a model includes Julia's compilation of its code.
+* `stan_s`: the CmdStan run, 4 chains in parallel (threads).
+* `stan_chains_s`: Stan's own time of the 4 chains, summed; the number to
+  compare with `dhmc_s`.
+* `stan_compile_s`: compiling the Stan program; close to 0 when CmdStan.jl
+  reuses an executable it built before.
 
 ## Statements
 
