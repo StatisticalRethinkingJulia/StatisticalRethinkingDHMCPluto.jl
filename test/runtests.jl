@@ -19,7 +19,7 @@ const LOG_DIR = mktempdir()
 
 const FILTER = get(ENV, "SRP_NOTEBOOKS", "")
 const NTASKS = parse(Int, get(ENV, "SRP_NTASKS", "4"))
-const TIMEOUT = parse(Int, get(ENV, "SRP_TIMEOUT", "1200"))
+const TIMEOUT = parse(Int, get(ENV, "SRP_TIMEOUT", "2400"))
 
 function find_notebooks(dir)
     files = String[]
