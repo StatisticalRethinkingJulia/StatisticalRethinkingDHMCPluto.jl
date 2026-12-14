@@ -74,6 +74,14 @@ and the sampler must not propose them.
 `transform` is exported by both DataFrames and TransformVariables; in a notebook
 write `TransformVariables.transform(t, x)`.
 
+## Index variables
+
+Stan's `vector[k] a;` with `mu[i] = a[clade_id[i]]` becomes `a = as(Vector, k)`
+in the transformation and `a[m.clade_id[i]]` in the model. A vectorized prior
+`a ~ normal(0, 0.5)` becomes `sum(ai -> logpdf(Normal(0, 0.5), ai), a)`. The
+draws are named `a.1`, `a.2`, …, as in Stan's `posterior_df`. See the 05.3
+notebook.
+
 ## Families of models
 
 When several Stan models of a notebook differ only in their predictors, one
