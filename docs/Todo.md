@@ -24,7 +24,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 07.2 Entropy and accuracy | [x] m7.1 - m7.6 `Polynomial` with `dhmc_quap` (lppd, PSIS); m7.9 written out; m7.16 (train/test simulation) with `dhmc_quap` |
 | 07.4 Predictive accuracy and model comparison | [x] m7.19 (`Regression`), m6.6 - m6.8, m5.1 - m5.3, m5.3t with `dhmc_quap` (WAIC, PSIS); all also with NUTS against Stan |
 | 08 Conditional manatees | [x] m8.1 - m8.5 written out, with `dhmc_quap` (WAIC, PSIS with `pointwise_loglik` of quap draws); all also with NUTS against Stan |
-| 09.1 - 09.5 | [ ] |
+| 09.1 - 09.3 | [x] no models: Metropolis and HMC by hand, ported unchanged |
+| 09.4 - 09.5 | [ ] |
 | 10 | no models |
 | 11 God spiked the integers | [x] m11.4, m11.8, m11.9 - m11.11, m11.13, m11.14; [ ] m11.1 - m11.3, m11.5 - m11.7, m11.12, the binomial/Poisson pair |
 | 12 - 16 | [ ] |

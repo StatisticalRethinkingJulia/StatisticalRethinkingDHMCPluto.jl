@@ -71,6 +71,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/07.2-Entropy and accuracy.jl`: entropy and divergence, lppd and PSIS of m7.1 - m7.6, the train/test deviance simulation (Figure 7.6) and WAIC/PSIS of m7.9.
 * `notebooks/SR2/07.4-Predictive accuracy and model comparison.jl`: WAIC by hand, comparing the fungus models with WAIC and the waffle models with PSIS, and the Student-t model for outliers.
 * `notebooks/SR2/08-Conditional manatees.jl`: interactions, the ruggedness models m8.1 - m8.3 and the tulip models m8.4, m8.5.
+* `notebooks/SR2/09.1-Good King Markov.jl`, `09.2-Metropolis algorithm.jl`, `09.3-Hamiltonian Monte Carlo.jl`: the Metropolis algorithm, high dimensional distributions and HMC by hand (no models).
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
