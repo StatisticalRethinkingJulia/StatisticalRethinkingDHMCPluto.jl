@@ -77,9 +77,9 @@ write `TransformVariables.transform(t, x)`.
 ## Families of models
 
 When several Stan models of a notebook differ only in their predictors, one
-struct can serve them all; see `Regression` in the 05.1 notebook. Its
-predictors are a NamedTuple keyed by the name of their slope, and a function
-builds the matching transformation:
+struct can serve them all; see `Regression` in the support package, used from
+the 05.1 notebook on. Its predictors are a NamedTuple keyed by the name of
+their slope, and `transformation(m)` builds the matching transformation:
 
 ```julia
 transformation(m::Regression) =
