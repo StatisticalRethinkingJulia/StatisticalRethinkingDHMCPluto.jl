@@ -29,7 +29,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 09.5 Care of Markov chains | [x] m9.2 - m9.5, Cauchy, m5.8 / m5.8s2 (`br = asℝ₊`); the wild and non-identified chains also misbehave with DynamicHMC |
 | 10 Big entropy and the generalized linear model | [x] no models in the book; added two simulated GLMs (binomial logit, Poisson log), compared with Stan |
 | 11 God spiked the integers | [x] all models: m11.4 - m11.11, m11.13, m11.14 and the Poisson model with NUTS; m11.1 - m11.3, m11.12 and the binomial model with `dhmc_quap` |
-| 12 - 16 | [ ] |
+| 12 Monsters and mixtures | [x] beta-binomial, gamma-Poisson, zero-inflated Poisson, ordered logit (`OrderedVector`) and the education simplex (`UnitSimplex`) |
+| 13 - 16 | [ ] |
 
 `CausalInference` and `Explorations` notebooks of StatisticalRethinkingCmdStanPluto have no Stan models to translate and are not copied.
 
