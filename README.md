@@ -69,6 +69,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/07.1-The problem with parameters.jl`: m7.1, and the polynomials m7.1 - m7.6 of Figure 7.3 with `dhmc_quap`.
 * `notebooks/SR2/07.1b-The problem with parameters.jl`: the polynomials m7.1 - m7.6 sampled with NUTS.
 * `notebooks/SR2/07.2-Entropy and accuracy.jl`: entropy and divergence, lppd and PSIS of m7.1 - m7.6, the train/test deviance simulation (Figure 7.6) and WAIC/PSIS of m7.9.
+* `notebooks/SR2/07.4-Predictive accuracy and model comparison.jl`: WAIC by hand, comparing the fungus models with WAIC and the waffle models with PSIS, and the Student-t model for outliers.
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).

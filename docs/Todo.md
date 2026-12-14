@@ -22,7 +22,7 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 07.1 The problem with parameters | [x] m7.1 written out; m7.1 - m7.6 (Figure 7.3) as `Polynomial` with `dhmc_quap` |
 | 07.1b The problem with parameters | [x] m7.1 - m7.7 as `Polynomial`; m7.4, m7.5 diverge (as with Stan) |
 | 07.2 Entropy and accuracy | [x] m7.1 - m7.6 `Polynomial` with `dhmc_quap` (lppd, PSIS); m7.9 written out; m7.16 (train/test simulation) with `dhmc_quap` |
-| 07.4 | [ ] |
+| 07.4 Predictive accuracy and model comparison | [x] m7.19 (`Regression`), m6.6 - m6.8, m5.1 - m5.3, m5.3t with `dhmc_quap` (WAIC, PSIS); all also with NUTS against Stan |
 | 08 | [ ] |
 | 09.1 - 09.5 | [ ] |
 | 10 | no models |
