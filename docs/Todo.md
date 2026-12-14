@@ -16,7 +16,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 05.2 Masked relationships | [x] m5.5_draft, m5.5.1, m5.5.2, m5.5 - m5.7 with `Regression`; m5.7_A written out |
 | 05.3 Categorical variables | [x] m5.8, m5.9, m5.10: index variables as vector parameters |
 | 06.1 Multicollinearity | [x] m6.0 - m6.5 with `Regression` |
-| 06.2 - 06.4 | [ ] |
+| 06.2 Post-treatment bias | [x] m6.6, m6.7, m6.8 written out (growth proportion) |
+| 06.3 - 06.4 | [ ] |
 | 07.1 - 07.4 | [ ] (needs `pointwise_loglik` for PSIS/WAIC) |
 | 08 | [ ] |
 | 09.1 - 09.5 | [ ] |
