@@ -12,6 +12,8 @@ using Test
 #   SRP_NOTEBOOKS  only run notebooks whose path contains this text
 #   SRP_NTASKS     number of notebooks run at once (default 4)
 #   SRP_TIMEOUT    seconds allowed per notebook (default 2400)
+#   SRP_STAN       true: also run the Stan comparisons (needs a CmdStan installation);
+#                  passed on to the notebooks, whose `compare_stan` cell reads it
 
 const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")

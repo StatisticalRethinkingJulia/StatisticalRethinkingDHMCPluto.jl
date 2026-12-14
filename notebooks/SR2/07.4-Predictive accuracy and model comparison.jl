@@ -771,46 +771,69 @@ generated quantities {
 }
 ";
 
+# ╔═╡ 0dba7ea1-f7f4-481f-b788-4eaba86885b9
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ af925525-c0d6-4812-97b0-22000a88856e
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ baef650b-d82f-507b-8c3a-c3d140422373
-stan_models = [
-	("m7.19", stan7_19, (N = nrow(cars), speed = cars.speed, dist = cars.dist), m7_19, transformation(m7_19)),
-	("m6.6", stan6_6, data_plants, m6_6, t6_6),
-	("m6.7", stan6_7, data_plants, m6_7, t6_7),
-	("m6.8", stan6_8, data_plants, m6_8, t6_8),
-	("m5.1", stan5_x, waffle_data(reshape(A, :, 1)), M5_x(reshape(A, :, 1), D), t5_x(1)),
-	("m5.2", stan5_x, waffle_data(reshape(M, :, 1)), M5_x(reshape(M, :, 1), D), t5_x(1)),
-	("m5.3", stan5_x, waffle_data([M A]), M5_x([M A], D), t5_x(2)),
-	("m5.3t", stan5_3t, waffle_data([M A]), m5_3t, t5_x(2)),
-];
+if compare_stan
+	stan_models = [
+		("m7.19", stan7_19, (N = nrow(cars), speed = cars.speed, dist = cars.dist), m7_19, transformation(m7_19)),
+		("m6.6", stan6_6, data_plants, m6_6, t6_6),
+		("m6.7", stan6_7, data_plants, m6_7, t6_7),
+		("m6.8", stan6_8, data_plants, m6_8, t6_8),
+		("m5.1", stan5_x, waffle_data(reshape(A, :, 1)), M5_x(reshape(A, :, 1), D), t5_x(1)),
+		("m5.2", stan5_x, waffle_data(reshape(M, :, 1)), M5_x(reshape(M, :, 1), D), t5_x(1)),
+		("m5.3", stan5_x, waffle_data([M A]), M5_x([M A], D), t5_x(2)),
+		("m5.3t", stan5_3t, waffle_data([M A]), m5_3t, t5_x(2)),
+	]
+end;
 
 # ╔═╡ af3a7df6-54d1-5f2f-acce-b736a683a378
-stan_results = map(enumerate(stan_models)) do (i, (name, prog, data, m, t))
-	post = posterior_df(dhmc_sample(m, t; rng = Xoshiro(740 + i)))
-	compare_with_stan(name, prog, data, post)
+if compare_stan
+	stan_results = map(enumerate(stan_models)) do (i, (name, prog, data, m, t))
+		post = posterior_df(dhmc_sample(m, t; rng = Xoshiro(740 + i)))
+		compare_with_stan(name, prog, data, post)
+	end
 end;
 
 # ╔═╡ a309ac32-83a2-51f7-937e-798f1df08210
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 65ce3654-9c23-5955-8d23-850628087ff7
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 33707c00-d005-5ea2-98b8-524c5eb0b7a5
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ e1c5fa15-905d-5e31-92ca-d443eeba3011
-quap_comparison = mapreduce(vcat, stan_models) do (name, prog, data, m, t)
-	q = dhmc_quap(m, t)
-	qs = quap(StanModel(replace(name, "." => "_") * "s", prog); data, seed = 1)
-	DataFrame(model = name, parameter = q.names, mode_dhmc_quap = q.mode,
-		mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q.names])
+if compare_stan
+	quap_comparison = mapreduce(vcat, stan_models) do (name, prog, data, m, t)
+		q = dhmc_quap(m, t)
+		qs = quap(StanModel(replace(name, "." => "_") * "s", prog); data, seed = 1)
+		DataFrame(model = name, parameter = q.names, mode_dhmc_quap = q.mode,
+			mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q.names])
+	end
 end
 
 # ╔═╡ e23ecd0d-e3a8-58fe-9dc0-53bd283aea14
 md" The largest difference between the `dhmc_quap` and the Stan `quap` modes:"
 
 # ╔═╡ 4b5ba153-c582-5b0e-bfe3-879ca76013ee
-maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+if compare_stan
+	maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+end
 
 # ╔═╡ 0b89195a-07ef-549c-97c1-247d1a2a4366
 md"""
@@ -818,7 +841,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ e34bffce-69d0-5a2a-a01c-5aa88b3e9422
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╟─43a9a7ad-979c-597d-8672-d7015b56b9ec
@@ -899,6 +924,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═fe7f5334-c602-539b-aea9-93c0a4c744a6
 # ╠═b26b0a0e-6d3b-557a-8806-94f3fed21792
 # ╟─b9c9768a-3f7b-5e5d-bea8-d632d2ca85d6
+# ╠═0dba7ea1-f7f4-481f-b788-4eaba86885b9
+# ╠═af925525-c0d6-4812-97b0-22000a88856e
 # ╠═7c6217a1-4b98-5bf9-adaa-06e251f6f8a2
 # ╠═c852ba49-bfed-56ee-bd8e-b97ef9142ab1
 # ╠═5a8717c1-a9f9-53bd-896a-9a7cffc60ced

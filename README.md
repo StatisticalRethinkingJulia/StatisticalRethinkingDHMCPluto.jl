@@ -15,9 +15,9 @@ Support functions, the DynamicHMC helpers (`dhmc_sample`, `posterior_df`, `point
 The notebooks need:
 
 * Julia 1.11 or later.
-* For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
+* Only for the Stan comparison cells: a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the DynamicHMC and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)).
+Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the DynamicHMC and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)). These cells only run when `compare_stan` is `true`: set it in the notebook's `compare_stan` cell, or start Julia (or Pluto) with the environment variable `SRP_STAN=true`. The default is `false`, so a normal run neither loads CmdStan.jl nor needs a CmdStan installation.
 
 1. Clone this project and StatisticalRethinkingDHMCPlutoSupport into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
 
@@ -94,7 +94,7 @@ Any feedback is appreciated. Please open an issue if you have questions or sugge
 $ julia --project=. test/runtests.jl
 ```
 
-`SRP_NOTEBOOKS` (run only notebooks whose path contains this text), `SRP_NTASKS` (notebooks run at once, default 4) and `SRP_TIMEOUT` (seconds per notebook, default 2400) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. The tests of the DynamicHMC helpers are in StatisticalRethinkingDHMCPlutoSupport.jl.
+`SRP_NOTEBOOKS` (run only notebooks whose path contains this text), `SRP_NTASKS` (notebooks run at once, default 4), `SRP_TIMEOUT` (seconds per notebook, default 2400) and `SRP_STAN` (`true`: also run the Stan comparisons, which needs a CmdStan installation) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. The tests of the DynamicHMC helpers are in StatisticalRethinkingDHMCPlutoSupport.jl.
 
 ## Acknowledgements
 

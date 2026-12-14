@@ -264,12 +264,25 @@ model {
   k ~ binomial(n, theta);
 }";
 
+# ╔═╡ 60aafe2e-2415-4636-89c4-68b2f8b2ea37
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ eb8be5aa-0338-4a74-a49a-f78791627c27
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 37d2f881-f5ad-53ba-b38c-ac549c5a2594
-begin
-	data = (N = N, n = n, k = k)
-	res1_1 = compare_with_stan("m1.1", stan1_1, data, post1_1_df)
-	fit1_1s = res1_1.fit
-	res1_1.comparison
+if compare_stan
+	begin
+		data = (N = N, n = n, k = k)
+		res1_1 = compare_with_stan("m1.1", stan1_1, data, post1_1_df)
+		fit1_1s = res1_1.fit
+		res1_1.comparison
+	end
 end
 
 # ╔═╡ 446d4102-0b7c-5230-afd4-c62bfc242fb8
@@ -278,7 +291,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ ca2f7a2b-2290-542c-9a06-9a5f8cafce58
-stan_timing = DataFrame([res1_1.timing])
+if compare_stan
+	stan_timing = DataFrame([res1_1.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═cdf725c7-972a-5fb9-bbc7-e971cacf7e8e
@@ -320,6 +335,8 @@ stan_timing = DataFrame([res1_1.timing])
 # ╟─a16657fb-3c07-5b9e-86f2-f5ad68bf0682
 # ╠═a561e316-9f04-5792-9559-465e53b8b9ba
 # ╟─33fa1ee2-de90-54b1-98ae-57b18fbadece
+# ╠═60aafe2e-2415-4636-89c4-68b2f8b2ea37
+# ╠═eb8be5aa-0338-4a74-a49a-f78791627c27
 # ╠═48590369-04b0-5128-a51c-d6c0e26df084
 # ╠═37d2f881-f5ad-53ba-b38c-ac549c5a2594
 # ╟─446d4102-0b7c-5230-afd4-c62bfc242fb8

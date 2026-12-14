@@ -386,27 +386,42 @@ model {
 }
 ";
 
+# ╔═╡ d6d9d460-69f7-430a-a13d-01b5527cbc9a
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 97658e46-ecd7-43af-83ca-a47b302bf891
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ d17c9e4b-98fc-55cf-834a-f826a8eeccd6
-begin
-	res7_1 = compare_with_stan("m7.1", stan7_1, data, post7_1_df)
-	res7_1.comparison
+if compare_stan
+	begin
+		res7_1 = compare_with_stan("m7.1", stan7_1, data, post7_1_df)
+		res7_1.comparison
+	end
 end
 
 # ╔═╡ db6bd0d2-b01f-52bf-ba3a-8eb1c5529115
-quap_comparison = let
-	sm = StanModel("m7_2", stan7_2)
-	mass_step_range = range(minimum(df.mass_s), maximum(df.mass_s); length=100)
-	mapreduce(vcat, 1:6) do k
-		mass = [x^i for x in df.mass_s, i in 1:k]
-		mass_steps = [x^i for x in mass_step_range, i in 1:k]
-		data = (N = nrow(df), K = k, L = length(mass_step_range), brain = df.brain_s, mass, mass_steps)
-		init = (a = 0.5, b = zeros(k), log_sigma = 0.0)
-		qs = quap(sm; data, init, seed = 1)
-		q = dhmc_quap(Polynomial(df.brain_s, df.mass_s, k), polynomial_transformation(k); init)
-		names_k = ["a"; ["b.$i" for i in 1:k]]
-		DataFrame(model = "m7.$k", parameter = names_k,
-			mode_dhmc_quap = [q.mode[findfirst(==(p), q.names)] for p in names_k],
-			mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in names_k])
+if compare_stan
+	quap_comparison = let
+		sm = StanModel("m7_2", stan7_2)
+		mass_step_range = range(minimum(df.mass_s), maximum(df.mass_s); length=100)
+		mapreduce(vcat, 1:6) do k
+			mass = [x^i for x in df.mass_s, i in 1:k]
+			mass_steps = [x^i for x in mass_step_range, i in 1:k]
+			data = (N = nrow(df), K = k, L = length(mass_step_range), brain = df.brain_s, mass, mass_steps)
+			init = (a = 0.5, b = zeros(k), log_sigma = 0.0)
+			qs = quap(sm; data, init, seed = 1)
+			q = dhmc_quap(Polynomial(df.brain_s, df.mass_s, k), polynomial_transformation(k); init)
+			names_k = ["a"; ["b.$i" for i in 1:k]]
+			DataFrame(model = "m7.$k", parameter = names_k,
+				mode_dhmc_quap = [q.mode[findfirst(==(p), q.names)] for p in names_k],
+				mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in names_k])
+		end
 	end
 end
 
@@ -414,7 +429,9 @@ end
 md" The largest difference between the `dhmc_quap` and the Stan `quap` modes:"
 
 # ╔═╡ eae0e05d-4719-5ab4-a12b-b7802c067c57
-maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+if compare_stan
+	maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+end
 
 # ╔═╡ 3081c7ea-4c9e-555f-b4b1-1f5fb2557f02
 md"""
@@ -422,7 +439,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 88c7392b-5703-5bce-aac9-8a22c2a32e56
-stan_timing = DataFrame([res7_1.timing])
+if compare_stan
+	stan_timing = DataFrame([res7_1.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═5f9535dd-7d20-5f17-ac05-62543b9edc89
@@ -466,6 +485,8 @@ stan_timing = DataFrame([res7_1.timing])
 # ╠═6f466163-41a3-514a-8fd9-3b31575474d7
 # ╠═423433c5-34f7-5762-8b2c-db818274739a
 # ╟─d0daccb5-2550-5db9-b933-40b9f3d0d3d5
+# ╠═d6d9d460-69f7-430a-a13d-01b5527cbc9a
+# ╠═97658e46-ecd7-43af-83ca-a47b302bf891
 # ╠═dd355838-bf5c-5a24-a23f-eb360939eeb2
 # ╠═6e97dd9e-e1fa-524e-9f28-1929d675860e
 # ╠═d17c9e4b-98fc-55cf-834a-f826a8eeccd6

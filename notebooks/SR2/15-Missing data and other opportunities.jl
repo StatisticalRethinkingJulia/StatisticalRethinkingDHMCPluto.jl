@@ -15,7 +15,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# DynamicHMC.jl, TransformVariables.jl, CmdStan.jl, support functions and data
+	# DynamicHMC.jl, TransformVariables.jl, support functions and data
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
@@ -1441,32 +1441,51 @@ generated quantities {
 }
 ");
 
+# ╔═╡ f86b97e2-ff1b-48ea-a983-042b8b597f2d
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ cbd6f182-f9f6-4c2d-9426-350c12d1405e
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ d10578c4-6e0f-5526-93e6-abe515297ff3
-stan_models = [
-	("m15.1", stan15_1, data15_1, posterior_df(r15_1), (seed = 1,)),
-	("m15.2", stan15_2, data15_2, posterior_df(r15_2), (seed = 1,)),
-	("m15.3", stan15_3, data15_3, posterior_df(r15_3), (seed = 1,)),
-	("m15.4", stan15_3, data15_4, posterior_df(r15_4), (seed = 1,)),
-	("m15.4b", stan15_3, data15_4b, posterior_df(r15_4b), (seed = 1,)),
-	("m15.5", stan15_5, data15_5, posterior_df(r15_5), (seed = 1,)),
-	("m15.6", stan15_5, data15_6, posterior_df(r15_6), (seed = 1,)),
-	("m15.7", stan15_7, data15_5, post15_7, (seed = 1,)),
-	("m15.8", stan15_8, data15_8, posterior_df(r15_8), (seed = 1,)),
-	("m15.9", stan15_9, data15_8, post15_9, (seed = 1,)),
-];
+if compare_stan
+	stan_models = [
+		("m15.1", stan15_1, data15_1, posterior_df(r15_1), (seed = 1,)),
+		("m15.2", stan15_2, data15_2, posterior_df(r15_2), (seed = 1,)),
+		("m15.3", stan15_3, data15_3, posterior_df(r15_3), (seed = 1,)),
+		("m15.4", stan15_3, data15_4, posterior_df(r15_4), (seed = 1,)),
+		("m15.4b", stan15_3, data15_4b, posterior_df(r15_4b), (seed = 1,)),
+		("m15.5", stan15_5, data15_5, posterior_df(r15_5), (seed = 1,)),
+		("m15.6", stan15_5, data15_6, posterior_df(r15_6), (seed = 1,)),
+		("m15.7", stan15_7, data15_5, post15_7, (seed = 1,)),
+		("m15.8", stan15_8, data15_8, posterior_df(r15_8), (seed = 1,)),
+		("m15.9", stan15_9, data15_8, post15_9, (seed = 1,)),
+	]
+end;
 
 # ╔═╡ c153df99-b636-5488-a84c-9860034a606d
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models]
+end;
 
 # ╔═╡ dc4c0a47-eee7-5155-a096-dc1c2c86257f
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 1677992d-0273-5d86-ad8c-5e9378e1cdcc
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation (the diagonal of a correlation matrix is always 1, so its `z` is `NaN`):"
 
 # ╔═╡ ccf95a2f-c0ee-5c1f-94ff-0ade44ca26b5
-maximum(abs, filter(r -> !isnan(r.z), stan_comparison).z)
+if compare_stan
+	maximum(abs, filter(r -> !isnan(r.z), stan_comparison).z)
+end
 
 # ╔═╡ f4457fc3-f9e4-5aea-a9f0-dda41c92864f
 md"""
@@ -1474,7 +1493,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 73d40d34-4779-551f-a961-aa40e309f520
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ 051546b5-a528-5402-98ad-09c3cc26376c
 md" ## 15.5 - Practice."
@@ -1634,6 +1655,8 @@ end
 # ╠═2ad3bb6f-023d-56df-9e31-f65671f206e3
 # ╟─2e81da26-1b31-5c57-b0db-0249cb16bd98
 # ╟─f53d099c-d9c5-57fa-85d3-426a5a637edf
+# ╠═f86b97e2-ff1b-48ea-a983-042b8b597f2d
+# ╠═cbd6f182-f9f6-4c2d-9426-350c12d1405e
 # ╠═4011c7af-1dda-533a-9d99-ea3d4f3a0edb
 # ╠═520aecf8-468b-53ea-ab18-b598faf1f4ae
 # ╠═bc24071a-ae8f-5148-836c-c188f9759432

@@ -493,18 +493,35 @@ model {
 }
 ";
 
+# ╔═╡ 52f4a31b-7842-48e6-ac0b-7fa4212d4684
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 7d852c73-4287-4d2c-b686-cc828e78bf54
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ c9486f92-df9f-5e9c-b848-37add01718c3
-stan_results = [compare_with_stan("m10.1", stan10_1, data10_1, post10_1_df),
-	compare_with_stan("m10.2", stan10_2, data10_2, post10_2_df)];
+if compare_stan
+	stan_results = [compare_with_stan("m10.1", stan10_1, data10_1, post10_1_df),
+		compare_with_stan("m10.2", stan10_2, data10_2, post10_2_df)]
+end;
 
 # ╔═╡ 70491698-7325-5f79-ae17-54dcf07e6136
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ b5818ac1-71d1-5666-ba64-c62c72835c8f
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 9ffdf137-4040-56c6-997a-71e1964a1fb2
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ dcc0f73a-e953-57c9-ab5d-75efa8fb7122
 md"""
@@ -512,7 +529,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 45a6016c-16ba-5751-baa0-c697921a4758
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═c30c243b-9e1d-56d9-9a8c-3c8bb2c42485
@@ -588,6 +607,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╟─c8be0d8b-df12-57d0-a403-dbef47152967
 # ╠═9b260cd5-92d8-5684-a1f7-f57fef5124ba
 # ╟─d7945e5f-954f-5f5c-bf7a-c09c076c702f
+# ╠═52f4a31b-7842-48e6-ac0b-7fa4212d4684
+# ╠═7d852c73-4287-4d2c-b686-cc828e78bf54
 # ╠═e0877f8b-2042-56ac-b7f6-98d1a96bc51e
 # ╠═6690d258-f7ec-59db-90e6-208f1604436d
 # ╠═c9486f92-df9f-5e9c-b848-37add01718c3

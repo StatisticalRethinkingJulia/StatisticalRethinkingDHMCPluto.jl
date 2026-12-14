@@ -274,25 +274,40 @@ model {
 	dist ~ normal(mu, sigma);
 }";
 
+# ╔═╡ 3a392134-7fff-4d6e-9632-f7ec23f02c9f
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 61a923c9-1996-4bc6-a0d1-15e4a85d8b46
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 1616ae71-c3cb-56c5-977b-99ec06bd7f6e
-begin
-	data = (N = length(cars.speed), speed = cars.speed, dist = cars.dist)
-	res0_0 = compare_with_stan("m0.0", stan0_0, data, post0_0)
-	fit0_0s = res0_0.fit
-	post0_0s = posterior_df(fit0_0s)
-	res0_0.comparison
+if compare_stan
+	begin
+		data = (N = length(cars.speed), speed = cars.speed, dist = cars.dist)
+		res0_0 = compare_with_stan("m0.0", stan0_0, data, post0_0)
+		fit0_0s = res0_0.fit
+		post0_0s = posterior_df(fit0_0s)
+		res0_0.comparison
+	end
 end
 
 # ╔═╡ c55f1a99-b088-5697-ac18-9009de10268c
-let
-	f = Figure(; size = (1100, 400))
-	for (i, p) in enumerate([:a, :b, :sigma])
-		ax = Axis(f[1, i]; title = "Posterior $p", xlabel = string(p))
-		density!(ax, post0_0[!, p]; label = "DynamicHMC", color = (:darkblue, 0.4))
-		density!(ax, post0_0s[!, p]; label = "Stan", color = (:darkred, 0.4))
-		axislegend(ax)
+if compare_stan
+	let
+		f = Figure(; size = (1100, 400))
+		for (i, p) in enumerate([:a, :b, :sigma])
+			ax = Axis(f[1, i]; title = "Posterior $p", xlabel = string(p))
+			density!(ax, post0_0[!, p]; label = "DynamicHMC", color = (:darkblue, 0.4))
+			density!(ax, post0_0s[!, p]; label = "Stan", color = (:darkred, 0.4))
+			axislegend(ax)
+		end
+		f
 	end
-	f
 end
 
 # ╔═╡ a64e5412-fac6-5a02-83a1-abdc03a6f37f
@@ -301,7 +316,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ fa402397-df06-5843-af04-5fa882039920
-stan_timing = DataFrame([res0_0.timing])
+if compare_stan
+	stan_timing = DataFrame([res0_0.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═2597a6fd-b730-5438-b5b3-fa9848649feb
@@ -343,6 +360,8 @@ stan_timing = DataFrame([res0_0.timing])
 # ╠═c87f0b30-05ed-5261-be88-34a37284cea9
 # ╟─97d76c11-ca6c-53e2-86da-350dff5e57b9
 # ╟─89eb6cb0-c5ae-533f-921a-07f10cd96e11
+# ╠═3a392134-7fff-4d6e-9632-f7ec23f02c9f
+# ╠═61a923c9-1996-4bc6-a0d1-15e4a85d8b46
 # ╠═f4b6ba60-ac46-5856-8565-a11369b4f79e
 # ╠═1616ae71-c3cb-56c5-977b-99ec06bd7f6e
 # ╠═c55f1a99-b088-5697-ac18-9009de10268c

@@ -835,24 +835,41 @@ model {
 }
 ";
 
+# ╔═╡ 5452f47a-16b8-4a1b-b794-6ae025e01682
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ e58abc8a-9b4b-4894-bd70-274b7228efb1
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ cb2eea56-76ac-5e4e-abed-676df4a7dc1b
-stan_results = let
-	data = (N = nrow(df), brain_std = df.brain_s, mass_std = df.mass_s)
-	stans = [stan7_1, stan7_2, stan7_3, stan7_4, stan7_5, stan7_6]
-	res = [compare_with_stan("m7.$k", stans[k], data, post7[k]) for k in 1:6]
-	data7 = (N = nrow(df), K = 1, L = 5, brain = df.brain_s, mass = reshape(df.mass_s, :, 1),
-		mass_steps = reshape(collect(mass_steps), :, 1))
-	[res; compare_with_stan("m7.7 (k = 1)", stan7_7, data7, post7_7)]
+if compare_stan
+	stan_results = let
+		data = (N = nrow(df), brain_std = df.brain_s, mass_std = df.mass_s)
+		stans = [stan7_1, stan7_2, stan7_3, stan7_4, stan7_5, stan7_6]
+		res = [compare_with_stan("m7.$k", stans[k], data, post7[k]) for k in 1:6]
+		data7 = (N = nrow(df), K = 1, L = 5, brain = df.brain_s, mass = reshape(df.mass_s, :, 1),
+			mass_steps = reshape(collect(mass_steps), :, 1))
+		[res; compare_with_stan("m7.7 (k = 1)", stan7_7, data7, post7_7)]
+	end
 end;
 
 # ╔═╡ 1b4bb4dd-7524-5d9d-a548-37b831412888
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ b6bac0b4-094d-592c-82a1-3b3b32330301
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation, without m7.4 and m7.5 (divergent transitions with both samplers, see the note above) and without `log_sigma` of m7.6 (not in its likelihood, poorly sampled by Stan):"
 
 # ╔═╡ ef551b66-cef4-5531-989c-53361c060b8a
-maximum(abs, filter(r -> r.model ∉ ("m7.4", "m7.5") && !(r.model == "m7.6" && r.parameters == "log_sigma"), stan_comparison).z)
+if compare_stan
+	maximum(abs, filter(r -> r.model ∉ ("m7.4", "m7.5") && !(r.model == "m7.6" && r.parameters == "log_sigma"), stan_comparison).z)
+end
 
 # ╔═╡ 4aa7747a-67a6-5bfa-9e1a-6af6ddb5ec1e
 md"""
@@ -860,7 +877,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 7e241a82-de22-5e99-8348-b0202ab07624
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═fce1926c-406b-53ce-b737-ea8908be7640
@@ -926,6 +945,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═aa646298-0901-5b78-b367-839c096f40b9
 # ╠═b21d7132-0c8c-51bd-9a5e-61dc56e3b5d2
 # ╟─64571955-c334-5bd0-85e2-aa31c1c439b3
+# ╠═5452f47a-16b8-4a1b-b794-6ae025e01682
+# ╠═e58abc8a-9b4b-4894-bd70-274b7228efb1
 # ╠═007f3f69-b90c-5df4-b394-e463d5cb0e07
 # ╠═5865acf3-9146-5546-8b63-1bdb23c7fae1
 # ╠═8cea2444-62bc-5018-9c92-cd0094a66a55

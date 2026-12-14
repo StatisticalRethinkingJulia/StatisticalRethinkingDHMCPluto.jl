@@ -927,45 +927,68 @@ model {
 }
 ";
 
+# ╔═╡ dab5174d-206b-4862-9214-1b9f862e1e0e
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ a545bbbe-e838-43dd-bc20-46ff8fb0c3d2
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 98b55f62-bf24-5acf-a36b-e98a9af14830
-stan_models = [
-	("m8.1", stan8_1, data8_1, m8_1, t8_1),
-	("m8.2", stan8_2, data8_2, m8_2, t8_2),
-	("m8.3", stan8_3, data8_2, m8_3, t8_3),
-	("m8.4", stan8_4, data8_4, m8_4, t8_4),
-	("m8.5", stan8_5, data8_4, m8_5, t8_5),
-];
+if compare_stan
+	stan_models = [
+		("m8.1", stan8_1, data8_1, m8_1, t8_1),
+		("m8.2", stan8_2, data8_2, m8_2, t8_2),
+		("m8.3", stan8_3, data8_2, m8_3, t8_3),
+		("m8.4", stan8_4, data8_4, m8_4, t8_4),
+		("m8.5", stan8_5, data8_4, m8_5, t8_5),
+	]
+end;
 
 # ╔═╡ 01c6c807-f4ab-5934-b268-fe674aa6c379
-stan_results = map(enumerate(stan_models)) do (i, (name, prog, data, m, t))
-	post = posterior_df(dhmc_sample(m, t; rng = Xoshiro(800 + i)))
-	compare_with_stan(name, prog, data, post)
+if compare_stan
+	stan_results = map(enumerate(stan_models)) do (i, (name, prog, data, m, t))
+		post = posterior_df(dhmc_sample(m, t; rng = Xoshiro(800 + i)))
+		compare_with_stan(name, prog, data, post)
+	end
 end;
 
 # ╔═╡ 42c1b105-ebd0-55b9-a406-64761d57e51c
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 45f50462-56b6-5673-a8f0-46faa149b35e
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ df49a79f-abef-5306-9015-4bf7910c2769
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ bf00562f-969a-5c25-9647-66563d200c70
-quap_comparison = mapreduce(vcat, stan_results) do r
-	name = r.timing.model
-	(_, _, data, m, t) = stan_models[findfirst(s -> s[1] == name, stan_models)]
-	q = dhmc_quap(m, t)
-	qs = quap(r.model; data, seed = 1)
-	DataFrame(model = name, parameter = q.names, mode_dhmc_quap = q.mode,
-		mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q.names])
+if compare_stan
+	quap_comparison = mapreduce(vcat, stan_results) do r
+		name = r.timing.model
+		(_, _, data, m, t) = stan_models[findfirst(s -> s[1] == name, stan_models)]
+		q = dhmc_quap(m, t)
+		qs = quap(r.model; data, seed = 1)
+		DataFrame(model = name, parameter = q.names, mode_dhmc_quap = q.mode,
+			mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q.names])
+	end
 end
 
 # ╔═╡ b56aa1d5-830d-5bd8-a1ac-d2b34f948f73
 md" The largest difference between the `dhmc_quap` and the Stan `quap` modes:"
 
 # ╔═╡ 2d9fae81-7c1a-5fe7-b4fe-956d0dcf480b
-maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+if compare_stan
+	maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+end
 
 # ╔═╡ 864c84c8-ef60-54ec-ab9f-86fc38d8dda7
 md"""
@@ -973,7 +996,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ f565a568-bcf8-5508-b98e-5d04cb6e6461
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╟─1dc9b966-9a23-54a8-a689-0b4fc347f36d
@@ -1096,6 +1121,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╟─8bc9bb2d-3bb9-5a7f-8627-a53b7d81da39
 # ╠═e301b04d-676a-5467-9659-7051d5c3c84f
 # ╟─ed075513-2255-5d63-8c9f-272952a14986
+# ╠═dab5174d-206b-4862-9214-1b9f862e1e0e
+# ╠═a545bbbe-e838-43dd-bc20-46ff8fb0c3d2
 # ╠═4ba88240-4651-5efb-86dc-94aa97c4188c
 # ╠═f40c8289-3d1d-530c-9093-4aceee8adf3b
 # ╠═fb704b5e-477a-529c-82f3-a2f7e6967c52

@@ -15,7 +15,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# DynamicHMC.jl, TransformVariables.jl, CmdStan.jl, support functions and data
+	# DynamicHMC.jl, TransformVariables.jl, support functions and data
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
@@ -1269,40 +1269,61 @@ model {
 }
 ";
 
+# ╔═╡ fb229699-eeb0-4928-8efb-a8743e42b5dd
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 3d32a23f-47f2-461c-83bb-2af6327c2e63
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 49281fad-62df-533a-9beb-5d6f4f455f90
-stan_models = [
-	("m13.1", stan13_1, data13_1, posterior_df(r13_1), (seed = 1,)),
-	("m13.2", stan13_2, data13_1, post13_2, (seed = 1,)),
-	("m13.3", stan13_3, (; nponds, Si, Ni), posterior_df(r13_3), (seed = 1,)),
-	("m13.4", stan13_4, data13_4, post13_4, (seed = 13,)),
-	("m13.5", stan13_5, data13_4, posterior_df(r13_5), (seed = 14,)),
-	("m13.6", stan13_6, data13_4, posterior_df(r13_6), (seed = 15,)),
-	("m13.7", stan13_7, nothing, posterior_df(r13_7), (seed = 1,)),
-	("m13.7nc", stan13_7nc, nothing, post13_7nc, (seed = 1,)),
-	("m13.4b", stan13_4, data13_4, posterior_df(r13_4b), (method = Sample(delta = 0.99), seed = 13)),
-	("m13.4nc", stan13_4nc, data13_4, post13_4nc, (seed = 13,)),
-];
+if compare_stan
+	stan_models = [
+		("m13.1", stan13_1, data13_1, posterior_df(r13_1), (seed = 1,)),
+		("m13.2", stan13_2, data13_1, post13_2, (seed = 1,)),
+		("m13.3", stan13_3, (; nponds, Si, Ni), posterior_df(r13_3), (seed = 1,)),
+		("m13.4", stan13_4, data13_4, post13_4, (seed = 13,)),
+		("m13.5", stan13_5, data13_4, posterior_df(r13_5), (seed = 14,)),
+		("m13.6", stan13_6, data13_4, posterior_df(r13_6), (seed = 15,)),
+		("m13.7", stan13_7, nothing, posterior_df(r13_7), (seed = 1,)),
+		("m13.7nc", stan13_7nc, nothing, post13_7nc, (seed = 1,)),
+		("m13.4b", stan13_4, data13_4, posterior_df(r13_4b), (method = Sample(delta = 0.99), seed = 13)),
+		("m13.4nc", stan13_4nc, data13_4, post13_4nc, (seed = 13,)),
+	]
+end;
 
 # ╔═╡ f11abed9-be69-5e35-91be-27b79824b969
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models]
+end;
 
 # ╔═╡ 4b3aebd7-0478-5e3a-9cf1-1e5291ebe600
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 1557655b-c6d7-58db-a27a-7811fbed8cac
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation, without the centered funnel m13.7 (neither sampler can sample it). The centered chimpanzee models m13.4 and m13.6 have divergent transitions with both samplers (table below), so their `sigma_g` and the block effects are sampled less reliably; expect the largest differences there."
 
 # ╔═╡ 620125a8-a8a7-5115-9262-189ef54110d5
-maximum(abs, filter(r -> r.model != "m13.7", stan_comparison).z)
+if compare_stan
+	maximum(abs, filter(r -> r.model != "m13.7", stan_comparison).z)
+end
 
 # ╔═╡ bb567bf2-3c70-5cdb-8621-c40316cc7972
 md" The number of divergent transitions of both samplers:"
 
 # ╔═╡ 323ad41f-c7cb-545e-8338-acf8af370586
-DataFrame(model = [r.timing.model for r in stan_results],
-	dhmc = [divergences(r) for r in (r13_1, r13_2, r13_3, r13_4, r13_5, r13_6, r13_7, r13_7nc, r13_4b, r13_4nc)],
-	stan = [sum(sampler_diagnostics(r.fit).divergent) for r in stan_results])
+if compare_stan
+	DataFrame(model = [r.timing.model for r in stan_results],
+		dhmc = [divergences(r) for r in (r13_1, r13_2, r13_3, r13_4, r13_5, r13_6, r13_7, r13_7nc, r13_4b, r13_4nc)],
+		stan = [sum(sampler_diagnostics(r.fit).divergent) for r in stan_results])
+end
 
 # ╔═╡ 6b118583-1158-57da-a667-6dd7668d316d
 md"""
@@ -1310,7 +1331,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 94060d0d-eabd-5c9d-a12d-be81342171e1
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ dc5dc843-4c61-5028-bc29-3d03aa2159c6
 md" ## 13.7 - Practice."
@@ -1495,6 +1518,8 @@ extrema(district_id), length(unique(district_id))
 # ╟─2187dde6-a8ab-55d8-9fa6-2d18d9934507
 # ╠═6ce29e69-80cd-590b-8622-5bef187d9205
 # ╟─c974314a-b516-5845-b1f9-fb71f1269da9
+# ╠═fb229699-eeb0-4928-8efb-a8743e42b5dd
+# ╠═3d32a23f-47f2-461c-83bb-2af6327c2e63
 # ╠═cec75f78-669f-56b2-b052-672de07b498d
 # ╠═1d977aed-c04a-5c8e-ab21-d5bfd3c2feb0
 # ╠═954837c8-5de2-50e7-94c9-44346f014f28

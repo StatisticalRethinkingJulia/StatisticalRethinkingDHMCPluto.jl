@@ -704,27 +704,46 @@ model {
 }
 ";
 
+# ╔═╡ 9827deab-f3d7-4ebe-b02d-0051a30ef750
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ c1077bfb-835a-480c-a1ae-9c4fe14c9b37
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ aaee870f-0ef8-5fc4-b76d-96dbe0de4fde
-stan_models = [
-	("m6.0", stan6_0, (N = nrow(selected_df), nw = selected_df.nw_s, tw = selected_df.tw_s), post6_0_df),
-	("m6.1", stan6_1, (N = nrow(df2), H = df2.height, LL = df2.leg_left, LR = df2.leg_right), post6_1_df),
-	("m6.2", stan6_2, (N = nrow(df2), H = df2.height, LL = df2.leg_left), posterior_df(r6_2)),
-	("m6.3", stan6_3, (N = nrow(df5), K = df5.K, F = df5.F), posterior_df(r6_3)),
-	("m6.4", stan6_4, (N = nrow(df5), K = df5.K, L = df5.L), posterior_df(r6_4)),
-	("m6.5", stan6_5, (N = nrow(df5), K = df5.K, L = df5.L, F = df5.F), posterior_df(r6_5)),
-]
+if compare_stan
+	stan_models = [
+		("m6.0", stan6_0, (N = nrow(selected_df), nw = selected_df.nw_s, tw = selected_df.tw_s), post6_0_df),
+		("m6.1", stan6_1, (N = nrow(df2), H = df2.height, LL = df2.leg_left, LR = df2.leg_right), post6_1_df),
+		("m6.2", stan6_2, (N = nrow(df2), H = df2.height, LL = df2.leg_left), posterior_df(r6_2)),
+		("m6.3", stan6_3, (N = nrow(df5), K = df5.K, F = df5.F), posterior_df(r6_3)),
+		("m6.4", stan6_4, (N = nrow(df5), K = df5.K, L = df5.L), posterior_df(r6_4)),
+		("m6.5", stan6_5, (N = nrow(df5), K = df5.K, L = df5.L, F = df5.F), posterior_df(r6_5)),
+	]
+end
 
 # ╔═╡ e6b4f0b3-c600-5d8e-a147-cc7bdee64697
-stan_results = [compare_with_stan(m...) for m in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(m...) for m in stan_models]
+end;
 
 # ╔═╡ 641602ab-3fb0-5fa0-a683-bdd4c9f62a91
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 5d00e090-4068-5cb3-a620-cc19b5476879
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 3efc9fa1-026f-5df7-b221-4a48d22fe355
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ b7084c26-a3f4-527e-b7e2-54c24b1397ec
 md"""
@@ -732,7 +751,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ a60b19b0-6026-589f-9857-b41fbba96528
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═1ba75dc3-dea0-5ccc-bbc3-2f7ce63bfd68
@@ -790,6 +811,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═2cf94179-9ff3-5404-a86f-25304685a314
 # ╠═0ee3e1ae-6ebd-56b2-a36b-271bab689afd
 # ╟─fd207fb6-3960-567d-b9cb-00c01a832fc4
+# ╠═9827deab-f3d7-4ebe-b02d-0051a30ef750
+# ╠═c1077bfb-835a-480c-a1ae-9c4fe14c9b37
 # ╠═2123f126-9dd9-5049-a031-4172df8f4b9f
 # ╠═b90e8125-560d-5121-8e61-ac88f556c949
 # ╠═0a9ab7ab-ef41-57d1-b544-ef2ead1383e8

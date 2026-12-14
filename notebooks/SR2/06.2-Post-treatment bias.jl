@@ -453,25 +453,44 @@ model {
 }
 ";
 
+# ╔═╡ 416b4262-0dc6-4995-a277-dbc2e6458a10
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 040c666c-5cf9-4ee0-8609-ac0bfdf6d441
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ b318475a-ed42-5fe9-bd51-b327950cd9c3
-stan_models = let
-	data = (N = nrow(df), h0 = df.h0, h1 = df.h1, treatment = df.treatment, fungus = df.fungus)
-	[("m6.6", stan6_6, data, posterior_df(r6_6)),
-	 ("m6.7", stan6_7, data, post6_7_df),
-	 ("m6.8", stan6_8, data, post6_8_df)]
+if compare_stan
+	stan_models = let
+		data = (N = nrow(df), h0 = df.h0, h1 = df.h1, treatment = df.treatment, fungus = df.fungus)
+		[("m6.6", stan6_6, data, posterior_df(r6_6)),
+		 ("m6.7", stan6_7, data, post6_7_df),
+		 ("m6.8", stan6_8, data, post6_8_df)]
+	end
 end;
 
 # ╔═╡ 4a071d82-43b0-5cc4-9e6d-5008ab167c52
-stan_results = [compare_with_stan(m...) for m in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(m...) for m in stan_models]
+end;
 
 # ╔═╡ 7aee205a-addb-5d83-8227-2df1a40a519f
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ f68fab65-0fdf-52e8-bd24-5f0683a31ec9
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ fefd4fce-a486-5f6e-960b-221a8a74a63e
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ e3ec5608-3951-52b0-833b-7d6d2d90082f
 md"""
@@ -479,7 +498,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 8df3ef0d-5fce-50d9-9940-6ad12fa52e09
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═298cd18e-d888-5d0c-b075-7aa12b32bf16
@@ -522,6 +543,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═f3f99435-2996-5236-b5e2-be07a8a37108
 # ╠═e2f748f5-eecc-5bf8-bcde-b345d0fc3101
 # ╟─9be5f1f9-490b-592c-98cb-40b6191839fd
+# ╠═416b4262-0dc6-4995-a277-dbc2e6458a10
+# ╠═040c666c-5cf9-4ee0-8609-ac0bfdf6d441
 # ╠═60353cf9-19be-512a-8a72-0ce873b8cfc8
 # ╠═e094fb0b-44e9-548f-bce4-57bfd629c0eb
 # ╠═b91acea6-2b2c-58ae-b81f-7d24b4e8a9cf

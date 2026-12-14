@@ -1334,31 +1334,50 @@ model {
 }
 ";
 
+# ╔═╡ d487ce7f-37c4-4beb-9253-1bfe742319ad
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ b78c393f-439c-4eb5-a2db-fb678048b81f
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ aef67685-a1e1-57b5-8a36-ceb6ae661227
-stan_models = [
-	("m5.0", stan5_0, (N = 50, D = waffles.Divorce, W = waffles.Whpm), post5_0_df),
-	("m5.1.1", stan5_1_1, (N = 50, A = waffles.MedianAgeMarriage_s), priors5_1_1_df),
-	("m5.1", stan5_1, (N = 50, D = waffles.Divorce_s, A = waffles.MedianAgeMarriage_s), post5_1_df),
-	("m5.2", stan5_2, (N = 50, D = waffles.Divorce_s, M = waffles.Marriage_s), post5_2_df),
-	("m5.3", stan5_3, (N = 50, D = waffles.Divorce_s, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_3_df),
-	("m5.4", stan5_4, (N = 50, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_4_df),
-	("m5.5", stan5_5, (N = 50, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_5_df),
-	("m5.5a", stan5_5a, (N = 50, M_res = res_df.AM_res, D = res_df.D), post5_5a_df),
-	("m5.5b", stan5_5b, (N = 50, MA_res = res_df.MA_res, D = res_df.D), post5_5b_df),
-	("m5.3_A", stan5_3_A, (N = 50, D = waffles.Divorce_s, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_3_A_df),
-]
+if compare_stan
+	stan_models = [
+		("m5.0", stan5_0, (N = 50, D = waffles.Divorce, W = waffles.Whpm), post5_0_df),
+		("m5.1.1", stan5_1_1, (N = 50, A = waffles.MedianAgeMarriage_s), priors5_1_1_df),
+		("m5.1", stan5_1, (N = 50, D = waffles.Divorce_s, A = waffles.MedianAgeMarriage_s), post5_1_df),
+		("m5.2", stan5_2, (N = 50, D = waffles.Divorce_s, M = waffles.Marriage_s), post5_2_df),
+		("m5.3", stan5_3, (N = 50, D = waffles.Divorce_s, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_3_df),
+		("m5.4", stan5_4, (N = 50, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_4_df),
+		("m5.5", stan5_5, (N = 50, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_5_df),
+		("m5.5a", stan5_5a, (N = 50, M_res = res_df.AM_res, D = res_df.D), post5_5a_df),
+		("m5.5b", stan5_5b, (N = 50, MA_res = res_df.MA_res, D = res_df.D), post5_5b_df),
+		("m5.3_A", stan5_3_A, (N = 50, D = waffles.Divorce_s, M = waffles.Marriage_s, A = waffles.MedianAgeMarriage_s), post5_3_A_df),
+	]
+end
 
 # ╔═╡ b1dbbb98-93d8-541d-9317-19ea1744755e
-stan_results = [compare_with_stan(m...) for m in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(m...) for m in stan_models]
+end;
 
 # ╔═╡ b69ae920-2bd9-5926-bc53-aab769b5803b
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ f70e8c6a-3e53-5e35-928d-38e5efd9fcdd
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 4f0345ad-ed68-5325-935e-216e3809bdb8
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ 9e52b5c5-678f-5cb7-9c36-f290bbf87c8b
 md"""
@@ -1366,7 +1385,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 535569be-6f27-5460-bdcf-83b24bc742eb
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═69502c77-8b1e-54cd-99a2-23b88f36c051
@@ -1489,6 +1510,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═1a752342-9c0c-582c-b12e-43f74fb95586
 # ╠═d409b56c-5136-5100-aa31-e900e47bd166
 # ╟─44f224b3-be5d-5a5d-9c69-94d97a719671
+# ╠═d487ce7f-37c4-4beb-9253-1bfe742319ad
+# ╠═b78c393f-439c-4eb5-a2db-fb678048b81f
 # ╠═fe5c404d-4459-5a53-94e6-53ef760b6f02
 # ╠═d1ca5c48-3a60-5e31-b47e-136bac867dd8
 # ╠═25b96881-4601-5231-9b76-9d355e78c276

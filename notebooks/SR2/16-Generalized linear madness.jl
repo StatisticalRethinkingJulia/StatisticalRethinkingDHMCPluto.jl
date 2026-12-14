@@ -15,7 +15,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# DynamicHMC.jl, TransformVariables.jl, CmdStan.jl, support functions and data
+	# DynamicHMC.jl, TransformVariables.jl, support functions and data
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
@@ -843,26 +843,45 @@ generated quantities {
 }
 ";
 
+# ╔═╡ b736daa0-d267-481b-a8fb-7133c722874f
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 8d7723ef-1a1b-42a8-a7ec-6f9c6b5bf5e0
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 4cf81115-01b3-5a09-8183-e0944ae6a00c
-stan_models = [
-	("m16.1", stan16_1, data16_1, posterior_df(r16_1), (seed = 1,)),
-	("m16.2", stan16_2, data16_2, posterior_df(r16_2), (seed = 1,)),
-	("m16.4", stan16_4, data16_4, posterior_df(r16_4), (seed = 1,)),
-	("m16.5", stan16_5, data16_5, post16_5, (method = Sample(delta = 0.95), seed = 1)),
-];
+if compare_stan
+	stan_models = [
+		("m16.1", stan16_1, data16_1, posterior_df(r16_1), (seed = 1,)),
+		("m16.2", stan16_2, data16_2, posterior_df(r16_2), (seed = 1,)),
+		("m16.4", stan16_4, data16_4, posterior_df(r16_4), (seed = 1,)),
+		("m16.5", stan16_5, data16_5, post16_5, (method = Sample(delta = 0.95), seed = 1)),
+	]
+end;
 
 # ╔═╡ 5e70ade1-a679-5197-bc3e-63105bd743cb
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models]
+end;
 
 # ╔═╡ 532879b4-df8b-545b-ba39-cb94f3a798d4
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 6b80889b-bdd8-52ad-98d9-0aa8831dc2e9
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 2924ae7d-3fff-5cb2-ada3-cde4c17ce643
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ fbc09cbb-b5da-5a65-b729-29e8f8aed53a
 md"""
@@ -870,7 +889,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ bec58eb9-4d39-519f-848d-13fe1136b731
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ 74d9fb82-2d8e-5b2f-a910-bcfcde621b7e
 md" ## 16.6 - Practice."
@@ -986,6 +1007,8 @@ data_ar1 = (
 # ╟─634bf3c8-bb59-5ac7-8198-1e565ca2e26a
 # ╠═a4be020d-cf4b-565a-acc6-a57d9beaaa94
 # ╟─839a0d79-42f6-5838-9d80-32b608731853
+# ╠═b736daa0-d267-481b-a8fb-7133c722874f
+# ╠═8d7723ef-1a1b-42a8-a7ec-6f9c6b5bf5e0
 # ╠═f89b4206-13f8-5164-a585-649d56101071
 # ╠═ac89599b-98fe-5994-8114-fcf9d30c5081
 # ╠═90fb68df-60a5-5c0a-9968-04abb4a2ccc7

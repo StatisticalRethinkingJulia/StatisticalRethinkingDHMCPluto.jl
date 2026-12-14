@@ -418,24 +418,43 @@ model{
 }
 ";
 
+# ╔═╡ 6728f0d0-b520-4d2e-ae08-b6c245b3ce35
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ ab565fa9-d93b-45b5-ac4e-c406ed41b939
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 5f4cec08-1a1c-5dc9-b134-c9ced5c7b7d1
-begin
-	stan4_5_res = map(1:3, [m4_5_1, m4_5_2, m4_5_3], [r4_5_1, r4_5_2, r4_5_3]) do k, m, r
-		data = (N = length(m.height), height = m.height, weight_s = m.weight_s,
-			weight_s2 = m.weight_s2, weight_s3 = m.weight_s3, beta2_sd = m.beta2_sd)
-		compare_with_stan("m4.5.$k", stan4_5, data, posterior_df(r);
-			params = [:alpha, [Symbol("beta$i") for i in 1:k]..., :sigma], init = init4_5)
+if compare_stan
+	begin
+		stan4_5_res = map(1:3, [m4_5_1, m4_5_2, m4_5_3], [r4_5_1, r4_5_2, r4_5_3]) do k, m, r
+			data = (N = length(m.height), height = m.height, weight_s = m.weight_s,
+				weight_s2 = m.weight_s2, weight_s3 = m.weight_s3, beta2_sd = m.beta2_sd)
+			compare_with_stan("m4.5.$k", stan4_5, data, posterior_df(r);
+				params = [:alpha, [Symbol("beta$i") for i in 1:k]..., :sigma], init = init4_5)
+		end
 	end
 end;
 
 # ╔═╡ d1a0b2c3-ebc0-5ea7-b6d6-8493c58a3885
-stan4_5_res[1].comparison
+if compare_stan
+	stan4_5_res[1].comparison
+end
 
 # ╔═╡ c7b05a5f-756d-5c88-94db-d64b36c3498e
-stan4_5_res[2].comparison
+if compare_stan
+	stan4_5_res[2].comparison
+end
 
 # ╔═╡ 75bd8646-258c-52b5-9c54-b86a57de0047
-stan4_5_res[3].comparison
+if compare_stan
+	stan4_5_res[3].comparison
+end
 
 # ╔═╡ bd60deb2-ef00-5398-8433-14d05d4d086c
 stan4_7 = "
@@ -489,17 +508,21 @@ model {
 ";
 
 # ╔═╡ 0379e2fe-569f-521d-858f-126b1766549c
-begin
-	data4_7 = (n = size(B, 1), k = size(B, 2), doy = Int.(df.doy), B = B)
-	res4_7 = compare_with_stan("m4.7", stan4_7, data4_7, post4_7_df; params = [:a, :w, :sigma])
-	res4_7.comparison
+if compare_stan
+	begin
+		data4_7 = (n = size(B, 1), k = size(B, 2), doy = Int.(df.doy), B = B)
+		res4_7 = compare_with_stan("m4.7", stan4_7, data4_7, post4_7_df; params = [:a, :w, :sigma])
+		res4_7.comparison
+	end
 end
 
 # ╔═╡ 9730d7c5-15f9-5b83-8900-e960b11457ad
-begin
-	res4_7alt = compare_with_stan("m4.7alt", stan4_7alt, data4_7, posterior_df(r4_7alt);
-		params = [:a, :w, :sigma], seed = 1)
-	res4_7alt.comparison
+if compare_stan
+	begin
+		res4_7alt = compare_with_stan("m4.7alt", stan4_7alt, data4_7, posterior_df(r4_7alt);
+			params = [:a, :w, :sigma], seed = 1)
+		res4_7alt.comparison
+	end
 end
 
 # ╔═╡ d27174d7-8757-50f8-bfa9-802b51446920
@@ -508,7 +531,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 037b4786-b81e-5794-8265-011d97e544e6
-stan_timing = DataFrame([[r.timing for r in stan4_5_res]; res4_7.timing; res4_7alt.timing])
+if compare_stan
+	stan_timing = DataFrame([[r.timing for r in stan4_5_res]; res4_7.timing; res4_7alt.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═e25aa37c-a461-56e8-b00b-230332276438
@@ -558,6 +583,8 @@ stan_timing = DataFrame([[r.timing for r in stan4_5_res]; res4_7.timing; res4_7a
 # ╟─a9c39dd0-05db-58c9-b933-00354ed8ac22
 # ╠═854e281a-747c-5a93-ba41-fbbf2c72b577
 # ╟─971f2190-943d-5157-9807-5acb2ae47a2f
+# ╠═6728f0d0-b520-4d2e-ae08-b6c245b3ce35
+# ╠═ab565fa9-d93b-45b5-ac4e-c406ed41b939
 # ╠═2782cf85-2cba-55d6-9d35-cf5ac50e3d3d
 # ╠═5f4cec08-1a1c-5dc9-b134-c9ced5c7b7d1
 # ╠═d1a0b2c3-ebc0-5ea7-b6d6-8493c58a3885

@@ -572,35 +572,52 @@ model {
   h ~ normal(mu, sigma);
 }";
 
+# ╔═╡ e35d4283-10a2-462a-b04f-686696ac046f
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 4f7264bc-58da-414d-a94a-aafdfbaf13a7
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 5927a907-4721-534c-b874-40535d80b097
-begin
-	res4_1 = compare_with_stan("m4.1", stan4_1, (N = length(d2.height), height = d2.height), post4_1;
-		init = (mu = 180.0, sigma = 10.0))
-	m4_1s = res4_1.model
-	fit4_1s = res4_1.fit
-	res4_1.comparison
+if compare_stan
+	begin
+		res4_1 = compare_with_stan("m4.1", stan4_1, (N = length(d2.height), height = d2.height), post4_1;
+			init = (mu = 180.0, sigma = 10.0))
+		m4_1s = res4_1.model
+		fit4_1s = res4_1.fit
+		res4_1.comparison
+	end
 end
 
 # ╔═╡ 983100ce-151a-5259-9cad-ae7cf30130ed
-begin
-	res4_2 = compare_with_stan("m4.2", stan4_2, (N = length(d2.height), h = d2.height), post4_2_df;
-		init = (mu = 178.0, sigma = 20.0))
-	fit4_2s = res4_2.fit
-	res4_2.comparison
+if compare_stan
+	begin
+		res4_2 = compare_with_stan("m4.2", stan4_2, (N = length(d2.height), h = d2.height), post4_2_df;
+			init = (mu = 178.0, sigma = 20.0))
+		fit4_2s = res4_2.fit
+		res4_2.comparison
+	end
 end
 
 # ╔═╡ b690d974-9c7d-5d0e-90b7-ec91e128eabd
 md" The quadratic approximation of m4.1: `dhmc_quap` and CmdStan.jl's `quap`."
 
 # ╔═╡ 73101951-f568-5c49-8543-feb336a313de
-let
-	qs = quap(m4_1s; data = (N = length(d2.height), height = d2.height),
-		init = (mu = 180.0, sigma = 10.0))
-	DataFrame(parameter = ["mu", "sigma"],
-		mode_dhmc_quap = [q4_1.mode[q4_1.names .== p][1] for p in ["mu", "sigma"]],
-		mode_stan_quap = [qs.mode[qs.names .== p][1] for p in ["mu", "sigma"]],
-		sd_dhmc_quap = [sqrt(q4_1.vcov[i, i]) for i in [findfirst(==("mu"), q4_1.names), findfirst(==("sigma"), q4_1.names)]],
-		sd_stan_quap = [sqrt(qs.vcov[i, i]) for i in [findfirst(==("mu"), qs.names), findfirst(==("sigma"), qs.names)]])
+if compare_stan
+	let
+		qs = quap(m4_1s; data = (N = length(d2.height), height = d2.height),
+			init = (mu = 180.0, sigma = 10.0))
+		DataFrame(parameter = ["mu", "sigma"],
+			mode_dhmc_quap = [q4_1.mode[q4_1.names .== p][1] for p in ["mu", "sigma"]],
+			mode_stan_quap = [qs.mode[qs.names .== p][1] for p in ["mu", "sigma"]],
+			sd_dhmc_quap = [sqrt(q4_1.vcov[i, i]) for i in [findfirst(==("mu"), q4_1.names), findfirst(==("sigma"), q4_1.names)]],
+			sd_stan_quap = [sqrt(qs.vcov[i, i]) for i in [findfirst(==("mu"), qs.names), findfirst(==("sigma"), qs.names)]])
+	end
 end
 
 # ╔═╡ bc77a3da-70dc-5b44-bdda-5d0cfe7ff423
@@ -609,7 +626,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ e6c2d5ff-f706-50a1-bdce-e33bf4a6f78e
-stan_timing = DataFrame([res4_1.timing, res4_2.timing])
+if compare_stan
+	stan_timing = DataFrame([res4_1.timing, res4_2.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═475a1f55-3c2d-516a-99c2-34c44a99cff6
@@ -693,6 +712,8 @@ stan_timing = DataFrame([res4_1.timing, res4_2.timing])
 # ╟─1216c3a4-e31a-50e9-a913-3983c21f51d1
 # ╠═e7fbf8a9-88b3-5660-a323-6cd3ddd1265d
 # ╟─756cd63a-f4a4-5c19-b0ea-45568ea25504
+# ╠═e35d4283-10a2-462a-b04f-686696ac046f
+# ╠═4f7264bc-58da-414d-a94a-aafdfbaf13a7
 # ╠═a95de05b-9d67-5b74-aed0-1ddad543cf04
 # ╠═94a7638a-f286-50be-a991-26f2d00b8b47
 # ╠═5927a907-4721-534c-b874-40535d80b097

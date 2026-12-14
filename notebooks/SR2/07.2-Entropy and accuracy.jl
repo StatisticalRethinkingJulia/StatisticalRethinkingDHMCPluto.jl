@@ -666,27 +666,46 @@ generated quantities {
 }
 ";
 
+# ╔═╡ cf33fcec-ce80-4c53-ad1c-f6b4459f6e3a
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ df136cee-ffc1-4ba4-ae77-d938e8b65a0e
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 85eda341-a759-573f-891f-5f7bc507315d
-res7_9 = compare_with_stan("m7.9", stan7_9, data, post7_9_df);
+if compare_stan
+	res7_9 = compare_with_stan("m7.9", stan7_9, data, post7_9_df)
+end;
 
 # ╔═╡ e23bfd9a-8a3b-5a8c-a150-c5e0a68be500
-stan_comparison = res7_9.comparison
+if compare_stan
+	stan_comparison = res7_9.comparison
+end
 
 # ╔═╡ 38d05643-c985-5d82-8a3b-09ab316f400b
 md" The largest difference between the DynamicHMC and the Stan posterior means of m7.9, in units of their standard deviation:"
 
 # ╔═╡ 6f9ee8a1-1842-57d4-9adc-bc7f21c4e228
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ 376348ef-f56c-5d38-a5fa-966f567d8e4b
-lppd_comparison = map(1:6) do K
-	mass = create_observation_matrix(df.mass_s, K)
-	data = (N = nrow(df), K, brain = df.brain_s, mass)
-	sm = K < 6 ? StanModel("m7_2s", stan7_2) : StanModel("m7_6s", stan7_6)
-	init = K < 6 ? (a = 0.5, b = zeros(K), log_sigma = 0.0) : (a = 0.5, b = zeros(K))
-	q = quap(sm; data, init, seed = 1)
-	(model = "m7.$K", lppd_dhmc_quap = sum(lppd_res[K, :]), lppd_stan_quap = sum(lppd(loglik(q))))
-end |> DataFrame
+if compare_stan
+	lppd_comparison = map(1:6) do K
+		mass = create_observation_matrix(df.mass_s, K)
+		data = (N = nrow(df), K, brain = df.brain_s, mass)
+		sm = K < 6 ? StanModel("m7_2s", stan7_2) : StanModel("m7_6s", stan7_6)
+		init = K < 6 ? (a = 0.5, b = zeros(K), log_sigma = 0.0) : (a = 0.5, b = zeros(K))
+		q = quap(sm; data, init, seed = 1)
+		(model = "m7.$K", lppd_dhmc_quap = sum(lppd_res[K, :]), lppd_stan_quap = sum(lppd(loglik(q))))
+	end |> DataFrame
+end
 
 # ╔═╡ aa414cab-5f78-5038-9572-48f50a46b8ee
 md"""
@@ -694,7 +713,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 89626151-ba20-5068-88e0-b037281afc04
-stan_timing = DataFrame([res7_9.timing])
+if compare_stan
+	stan_timing = DataFrame([res7_9.timing])
+end
 
 # ╔═╡ Cell order:
 # ╟─0f67158b-ffbe-5a9b-b1a5-d368b40efddc
@@ -760,6 +781,8 @@ stan_timing = DataFrame([res7_9.timing])
 # ╠═5375ed5e-1010-56f8-9e83-06d4cc580517
 # ╠═b120dc56-bf39-5e67-8b04-8e1220fb269c
 # ╟─af27d7d8-fd9f-5ff1-a5d5-6fd160aa34bc
+# ╠═cf33fcec-ce80-4c53-ad1c-f6b4459f6e3a
+# ╠═df136cee-ffc1-4ba4-ae77-d938e8b65a0e
 # ╠═fd45974f-e490-52f5-9330-5b74b2b047fe
 # ╠═a26f8069-32b9-5fd8-b60f-bfdd9297c83a
 # ╠═cc459638-8844-5e86-8001-6ec52c9e0d71

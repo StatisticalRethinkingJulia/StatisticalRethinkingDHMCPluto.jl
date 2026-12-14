@@ -15,7 +15,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# DynamicHMC.jl, TransformVariables.jl, CmdStan.jl, support functions and data
+	# DynamicHMC.jl, TransformVariables.jl, support functions and data
 	using StatisticalRethinkingDHMCPlutoSupport
 end
 
@@ -1906,72 +1906,99 @@ model {
 # ╔═╡ b0a3188d-79fb-5a1d-b129-9e0dbe096af5
 md" The models sampled with NUTS: `(name, Stan program, data, DynamicHMC draws, extra arguments for Stan)`."
 
+# ╔═╡ 3d3812bf-7268-4d8b-8e19-8f990d4adb90
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ a1a5f1a6-bf0c-4e3a-a8e3-865cf1894668
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ dbea0fcf-c0d0-5701-8736-43670c42cbc8
-stan_models = [
-	("m11.4", stan11_4, data11_4, post11_4, (seed = 1,)),
-	("m11.5", stan11_5, data11_5, post11_5, (seed = 1,)),
-	("m11.6", stan11_6, data11_6, post11_6, (seed = 1,)),
-	("m11.7", stan11_7, data11_7, post11_7, (seed = 1,)),
-	("m11.8", stan11_8, data11_8, post11_8,
-		(method = Sample(num_warmup = 2000, num_samples = 2000), seed = 1)),
-	("m11.9", stan11_9, data11_9, posterior_df(r11_9), (seed = 1,)),
-	("m11.10", stan11_10, data11_9, post11_10, (seed = 1,)),
-	("m11.11", stan11_11, data11_9, post11_11, (seed = 1,)),
-	("m11.13", stan11_13, (N = length(career), K = 3, career, career_income = income),
-		posterior_df(r11_13), (method = Sample(delta = 0.99), seed = 1)),
-	("m11.14", stan11_14, (N = length(career2), K = 3, career = career2, family_income),
-		posterior_df(r11_14), (seed = 1,)),
-	("m11.pois", stan11_pois, data_pois, post_pois, (seed = 1,)),
-];
+if compare_stan
+	stan_models = [
+		("m11.4", stan11_4, data11_4, post11_4, (seed = 1,)),
+		("m11.5", stan11_5, data11_5, post11_5, (seed = 1,)),
+		("m11.6", stan11_6, data11_6, post11_6, (seed = 1,)),
+		("m11.7", stan11_7, data11_7, post11_7, (seed = 1,)),
+		("m11.8", stan11_8, data11_8, post11_8,
+			(method = Sample(num_warmup = 2000, num_samples = 2000), seed = 1)),
+		("m11.9", stan11_9, data11_9, posterior_df(r11_9), (seed = 1,)),
+		("m11.10", stan11_10, data11_9, post11_10, (seed = 1,)),
+		("m11.11", stan11_11, data11_9, post11_11, (seed = 1,)),
+		("m11.13", stan11_13, (N = length(career), K = 3, career, career_income = income),
+			posterior_df(r11_13), (method = Sample(delta = 0.99), seed = 1)),
+		("m11.14", stan11_14, (N = length(career2), K = 3, career = career2, family_income),
+			posterior_df(r11_14), (seed = 1,)),
+		("m11.pois", stan11_pois, data_pois, post_pois, (seed = 1,)),
+	]
+end;
 
 # ╔═╡ 339eeb8d-4e60-5e7a-888d-6b8c9bbac53c
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models]
+end;
 
 # ╔═╡ 7a556e43-78af-51db-94cf-de7bc7503458
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ a15844d5-9f31-5313-92f0-ae5c8f5c8f62
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 62206058-6ec3-5477-ba7c-124607abd6b8
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ 1b154289-1532-55bf-b631-07292c0af3c9
 md" The PSIS comparison of the three Poisson models with Stan's draws (with the DynamicHMC draws above):"
 
 # ╔═╡ b0528e73-d36d-5ce3-9c99-7d320e431df1
-let
-	fit(name) = stan_results[findfirst(r -> r.timing.model == name, stan_results)].fit
-	compare_models("m11.9" => fit("m11.9"), "m11.10" => fit("m11.10"), "m11.11" => fit("m11.11");
-		criterion = :PSIS)
+if compare_stan
+	let
+		fit(name) = stan_results[findfirst(r -> r.timing.model == name, stan_results)].fit
+		compare_models("m11.9" => fit("m11.9"), "m11.10" => fit("m11.10"), "m11.11" => fit("m11.11");
+			criterion = :PSIS)
+	end
 end
 
 # ╔═╡ d5fe28e5-b39d-541d-ba22-abcaff2ed5fa
 md" The models fitted with `quap()`: the `dhmc_quap` modes against CmdStan.jl's `quap` modes."
 
 # ╔═╡ a0127e42-a979-5735-8818-e6626af067ad
-quap_models = [
-	("m11.1", stan11_1, (N = nrow(chimpanzees), pulled_left = chimpanzees.pulled_left, sd_a = 10),
-		q11_1, (a = 0.0,)),
-	("m11.2", stan11_3, data11_2, q11_2, (a = 0.0, b = zeros(4))),
-	("m11.3", stan11_3, merge(data11_2, (sd_b = 0.5,)), q11_3, (a = 0.0, b = zeros(4))),
-	("m11.12", stan11_12, data11_12, q11_12, (a = 0.0, b = 0.0)),
-	("m11.binom", stan11_binom, data11_7, q_binom, (a = 0.0,)),
-];
+if compare_stan
+	quap_models = [
+		("m11.1", stan11_1, (N = nrow(chimpanzees), pulled_left = chimpanzees.pulled_left, sd_a = 10),
+			q11_1, (a = 0.0,)),
+		("m11.2", stan11_3, data11_2, q11_2, (a = 0.0, b = zeros(4))),
+		("m11.3", stan11_3, merge(data11_2, (sd_b = 0.5,)), q11_3, (a = 0.0, b = zeros(4))),
+		("m11.12", stan11_12, data11_12, q11_12, (a = 0.0, b = 0.0)),
+		("m11.binom", stan11_binom, data11_7, q_binom, (a = 0.0,)),
+	]
+end;
 
 # ╔═╡ b35d814d-468a-5d22-9ff5-f97149719bf1
-quap_comparison = mapreduce(vcat, quap_models) do (name, prog, data, q, init)
-	qs = quap(StanModel(replace(name, r"[^A-Za-z0-9]" => "_") * "q", prog); data, init, seed = 1)
-	DataFrame(model = name, parameter = q.names, mode_dhmc_quap = q.mode,
-		mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q.names])
+if compare_stan
+	quap_comparison = mapreduce(vcat, quap_models) do (name, prog, data, q, init)
+		qs = quap(StanModel(replace(name, r"[^A-Za-z0-9]" => "_") * "q", prog); data, init, seed = 1)
+		DataFrame(model = name, parameter = q.names, mode_dhmc_quap = q.mode,
+			mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q.names])
+	end
 end
 
 # ╔═╡ d6519d06-deb6-5e68-b833-b031b2c5de1a
 md" The largest difference between the `dhmc_quap` and the Stan `quap` modes:"
 
 # ╔═╡ c5b91f8b-27a8-56cd-a8e0-42299fdd754e
-maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+if compare_stan
+	maximum(abs, quap_comparison.mode_dhmc_quap - quap_comparison.mode_stan_quap)
+end
 
 # ╔═╡ a69a5385-beed-5bf2-9648-c5d647087a7a
 md"""
@@ -1979,7 +2006,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 96e4e098-0a36-5d07-83bc-dcfbdf9b3a23
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═9c185490-c43e-5021-82f8-fb3f0cb01d77
@@ -2202,6 +2231,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═9982ca1c-a767-5848-81e7-bc99ef0c6b23
 # ╟─846d5ca2-41c8-531d-b292-d1dfa0840d83
 # ╟─ec974bd6-7271-5547-835e-1dbd76d442b0
+# ╠═3d3812bf-7268-4d8b-8e19-8f990d4adb90
+# ╠═a1a5f1a6-bf0c-4e3a-a8e3-865cf1894668
 # ╠═a5e17498-73eb-5f1d-8fb1-5b328f723070
 # ╠═c3020d88-6203-55f3-a15c-4d1cf9cd8c7e
 # ╠═d23b13fe-ea73-53f9-b437-8a46b073744e

@@ -203,17 +203,34 @@ model {
 }
 ";
 
+# ╔═╡ b20360e0-13e3-4e73-972d-a6e20f48284e
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ ee1527fe-e979-4443-86cf-132e0abbf56e
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 6f97bb1d-b632-5f06-8f0e-507bdb8903df
-res9_1 = compare_with_stan("m9.1", stan9_1, data, post9_1_df);
+if compare_stan
+	res9_1 = compare_with_stan("m9.1", stan9_1, data, post9_1_df)
+end;
 
 # ╔═╡ 0010b365-bfb9-5103-88b8-f182dfd9f399
-stan_comparison = res9_1.comparison
+if compare_stan
+	stan_comparison = res9_1.comparison
+end
 
 # ╔═╡ 8f418b4c-5d32-522b-816c-b2ce09be45e5
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ d48eb4a5-0a34-5e29-84e7-24491692bc05
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ b53b60f4-fd3b-525a-b451-772f6f4721f9
 md"""
@@ -221,7 +238,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 41679a6c-8f04-56ab-b18e-5bf7378a517a
-stan_timing = DataFrame([res9_1.timing])
+if compare_stan
+	stan_timing = DataFrame([res9_1.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═180d8bdd-b786-5757-812b-f38693b280ca
@@ -255,6 +274,8 @@ stan_timing = DataFrame([res9_1.timing])
 # ╠═8d29b599-805a-5036-9a9f-2ac9fc578ddd
 # ╠═3434c4ff-5936-5d4c-b4de-4a4a276c6107
 # ╟─79c10316-f104-523e-ba0b-26ef7e700bea
+# ╠═b20360e0-13e3-4e73-972d-a6e20f48284e
+# ╠═ee1527fe-e979-4443-86cf-132e0abbf56e
 # ╠═850ba711-5552-5866-8056-b3b0dfb667d0
 # ╠═6f97bb1d-b632-5f06-8f0e-507bdb8903df
 # ╠═0010b365-bfb9-5103-88b8-f182dfd9f399

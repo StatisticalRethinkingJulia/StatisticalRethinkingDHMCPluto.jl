@@ -550,30 +550,49 @@ model {
 # ╔═╡ 9fc744c6-aac7-5414-84f4-95b73dfcd948
 stan5_8s2 = replace(stan5_8s, "real br;" => "real<lower=0> br;");
 
+# ╔═╡ 4b671d96-f4d2-40dd-92ed-5564dcbd5d9e
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 2a89e187-0f09-448b-80e6-e1a9eefc542d
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 716af763-7a43-51f0-ab3a-c4b312476190
-stan_models = [
-	("m9.2", stan9_2, data, post9_2_df, (;)),
-	("m9.3", stan9_3, data, post9_3_df, (;)),
-	("m9.4", stan9_4, data9_4s, post9_4_df, (;)),
-	("m9.5", stan9_5, data9_4s, post9_5_df, (;)),
-	("m9.cauchy", stan9_cauchy, nothing, post9_cauchy_df, (num_chains = 1, seed = 1)),
-	("m5.8", stan5_8s, data_legs, post5_8_df, (init = init_legs, seed = 1)),
-	("m5.8s2", stan5_8s2, data_legs, post5_8s2_df, (init = init_legs, seed = 1)),
-];
+if compare_stan
+	stan_models = [
+		("m9.2", stan9_2, data, post9_2_df, (;)),
+		("m9.3", stan9_3, data, post9_3_df, (;)),
+		("m9.4", stan9_4, data9_4s, post9_4_df, (;)),
+		("m9.5", stan9_5, data9_4s, post9_5_df, (;)),
+		("m9.cauchy", stan9_cauchy, nothing, post9_cauchy_df, (num_chains = 1, seed = 1)),
+		("m5.8", stan5_8s, data_legs, post5_8_df, (init = init_legs, seed = 1)),
+		("m5.8s2", stan5_8s2, data_legs, post5_8s2_df, (init = init_legs, seed = 1)),
+	]
+end;
 
 # ╔═╡ 61ed1988-8476-5056-9e8f-b2bf6932d843
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models]
+end;
 
 # ╔═╡ bd9617fb-8224-5d1f-a854-56c8b50b0d0d
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 6b42711b-67ef-5274-bf74-549dd16e58e8
 md" The largest difference between the DynamicHMC and the Stan posterior means, in units of their standard deviation, without the models this section is about: the wild chain m9.2, the non-identified `alpha` and `beta` of m9.4 and `b` of the Cauchy model, which has no mean:"
 
 # ╔═╡ 616d55b4-b0b6-5ccc-abc2-98660c97c89e
-maximum(abs, filter(r -> r.model ∉ ("m9.2", "m9.4") && !(r.model == "m9.cauchy" && r.parameters == "b"),
-	stan_comparison).z)
+if compare_stan
+	maximum(abs, filter(r -> r.model ∉ ("m9.2", "m9.4") && !(r.model == "m9.cauchy" && r.parameters == "b"),
+		stan_comparison).z)
+end
 
 # ╔═╡ 03d04dc3-c713-5f5a-bfa3-45d0beadfa86
 md"""
@@ -581,7 +600,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 52f4159c-a862-5e61-a96d-3ec27439c2f7
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═21e292e6-3acf-58d9-a3cd-64200ad3c3cf
@@ -637,6 +658,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═f0444607-9bc6-5916-ac6c-1caf1fb9c677
 # ╠═b9592329-4803-5ee6-8221-df915ce3374e
 # ╟─694aa816-a66f-5afa-b63a-ac1d7cdc6dd1
+# ╠═4b671d96-f4d2-40dd-92ed-5564dcbd5d9e
+# ╠═2a89e187-0f09-448b-80e6-e1a9eefc542d
 # ╠═75760a2f-4ec1-5210-8f0f-7d3f3fdae789
 # ╠═4dea728a-8cbe-5dd2-8215-271ec1efaaa4
 # ╠═1a201b4b-d024-5e00-b324-ada3e2bdfec7

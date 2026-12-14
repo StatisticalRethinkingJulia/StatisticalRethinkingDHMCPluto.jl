@@ -590,32 +590,49 @@ model {
 }
 ";
 
+# ╔═╡ 14564017-5cda-4329-be9f-b3d2db762f65
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 2c251c8d-2d00-40cc-bc05-312c4ca43fee
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 8f1daceb-f462-5721-adeb-d55840124c91
-begin
-	data4_3 = (N = nrow(d2), weight = d2.weight, height = d2.height, xbar = xbar)
-	res4_3 = compare_with_stan("m4.3", stan4_3, data4_3, posterior_df(r4_3); init = init4_3)
-	m4_3s = res4_3.model
-	q4_3s = quap(m4_3s; data = data4_3, seed = 1, init = init4_3)
-	fit4_3s = res4_3.fit
+if compare_stan
+	begin
+		data4_3 = (N = nrow(d2), weight = d2.weight, height = d2.height, xbar = xbar)
+		res4_3 = compare_with_stan("m4.3", stan4_3, data4_3, posterior_df(r4_3); init = init4_3)
+		m4_3s = res4_3.model
+		q4_3s = quap(m4_3s; data = data4_3, seed = 1, init = init4_3)
+		fit4_3s = res4_3.fit
+	end
 end;
 
 # ╔═╡ c265f741-4cff-5bbc-b323-6a0a926f6016
 md" Quadratic approximations: `dhmc_quap` against CmdStan.jl's `quap`."
 
 # ╔═╡ 9252e8e1-64b0-55f2-a5af-4277bb7943f0
-let
-	i = [findfirst(==(p), q4_3.names) for p in ["a", "b", "sigma"]]
-	j = [findfirst(==(p), q4_3s.names) for p in ["a", "b", "sigma"]]
-	DataFrame(parameter = ["a", "b", "sigma"],
-		mode_dhmc_quap = q4_3.mode[i], mode_stan_quap = q4_3s.mode[j],
-		sd_dhmc_quap = sqrt.(diag(q4_3.vcov)[i]), sd_stan_quap = sqrt.(diag(q4_3s.vcov)[j]))
+if compare_stan
+	let
+		i = [findfirst(==(p), q4_3.names) for p in ["a", "b", "sigma"]]
+		j = [findfirst(==(p), q4_3s.names) for p in ["a", "b", "sigma"]]
+		DataFrame(parameter = ["a", "b", "sigma"],
+			mode_dhmc_quap = q4_3.mode[i], mode_stan_quap = q4_3s.mode[j],
+			sd_dhmc_quap = sqrt.(diag(q4_3.vcov)[i]), sd_stan_quap = sqrt.(diag(q4_3s.vcov)[j]))
+	end
 end
 
 # ╔═╡ 7e9573d9-91fc-5fe5-ac40-f20cd8dfe1ef
 md" NUTS: DynamicHMC against Stan."
 
 # ╔═╡ 097863cc-16cd-5407-83b8-e34579275107
-res4_3.comparison
+if compare_stan
+	res4_3.comparison
+end
 
 # ╔═╡ c6ae46a6-2f77-5b05-9582-ad4067181090
 md"""
@@ -623,7 +640,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 41c41ac3-330f-5ba9-a808-7993592ac4c7
-stan_timing = DataFrame([res4_3.timing])
+if compare_stan
+	stan_timing = DataFrame([res4_3.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═660174a6-c8d1-5738-ae19-46f13bc70b0d
@@ -715,6 +734,8 @@ stan_timing = DataFrame([res4_3.timing])
 # ╟─6f6a70d4-709a-53dd-a159-0fdc7ad314e9
 # ╠═b83a9155-9768-50ef-b4d6-ba3edc708869
 # ╟─1baa4efd-109c-5af9-b4e5-c59d2bb3ab21
+# ╠═14564017-5cda-4329-be9f-b3d2db762f65
+# ╠═2c251c8d-2d00-40cc-bc05-312c4ca43fee
 # ╠═95090d54-aca5-5256-bff8-f780d493a6a0
 # ╠═8f1daceb-f462-5721-adeb-d55840124c91
 # ╟─c265f741-4cff-5bbc-b323-6a0a926f6016

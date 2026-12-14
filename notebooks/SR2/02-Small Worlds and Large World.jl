@@ -414,22 +414,37 @@ model {
 }
 ";
 
+# ╔═╡ ffe3b661-0984-40e6-a1c9-5debacb583cd
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 3b1249d7-28af-4d05-bdb1-6c66c87f8936
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 35d3386f-7648-52cf-8840-e87c6f3765eb
-begin
-	res2_1 = compare_with_stan("m2.1", m2_1, (W=6, L=3), post2_1)
-	m2_1s = res2_1.model
-	fit2_1s = res2_1.fit
-	res2_1.comparison
+if compare_stan
+	begin
+		res2_1 = compare_with_stan("m2.1", m2_1, (W=6, L=3), post2_1)
+		m2_1s = res2_1.model
+		fit2_1s = res2_1.fit
+		res2_1.comparison
+	end
 end
 
 # ╔═╡ 94a13b23-b172-513f-a366-492135bff851
 md" Stan's `quap()` and the quadratic approximation above:"
 
 # ╔═╡ a8f9ee27-f944-5c42-baff-dd319a0cd4d3
-let
-	qm = quap(m2_1s; data = (W=6, L=3), init = (p = 0.5,))
-	DataFrame(method = ["CmdStan.jl quap", "dhmc_quap"],
-		mode = [mean(distr(qm)), mean(q2_1)], sd = [std(distr(qm)), std(q2_1)])
+if compare_stan
+	let
+		qm = quap(m2_1s; data = (W=6, L=3), init = (p = 0.5,))
+		DataFrame(method = ["CmdStan.jl quap", "dhmc_quap"],
+			mode = [mean(distr(qm)), mean(q2_1)], sd = [std(distr(qm)), std(q2_1)])
+	end
 end
 
 # ╔═╡ d15fff6b-4024-529c-a7a3-0ddb44578863
@@ -439,9 +454,11 @@ md" The modes agree. The standard deviations differ: `dhmc_quap`, like `rethinki
 md" Stan's Pathfinder variational method, as in the CmdStan notebook:"
 
 # ╔═╡ 0c1dcc37-fdf5-53e7-a449-c5c98104b19c
-let
-	pf = stan(m2_1s, Pathfinder(); data = (W=6, L=3))
-	fit(Normal, posterior_df(pf).p)
+if compare_stan
+	let
+		pf = stan(m2_1s, Pathfinder(); data = (W=6, L=3))
+		fit(Normal, posterior_df(pf).p)
+	end
 end
 
 # ╔═╡ 4801b294-27d3-58e5-b9cf-040d71490ebc
@@ -450,7 +467,9 @@ Elapsed time in seconds. `dhmc_s`: the DynamicHMC run, 4 chains one after anothe
 """
 
 # ╔═╡ 81f36b47-724f-564d-b5d0-338bfd9594be
-stan_timing = DataFrame([res2_1.timing])
+if compare_stan
+	stan_timing = DataFrame([res2_1.timing])
+end
 
 # ╔═╡ Cell order:
 # ╠═93fad6ed-5f96-50ac-9ffa-c1ce3743833c
@@ -519,6 +538,8 @@ stan_timing = DataFrame([res2_1.timing])
 # ╟─1f5d4ead-67ae-5946-af01-39f98bebb2c2
 # ╠═01e1b655-c2bf-5c5b-b404-f68a27d24fe9
 # ╟─44a0d8b0-a109-5669-a03d-d68ec981a75b
+# ╠═ffe3b661-0984-40e6-a1c9-5debacb583cd
+# ╠═3b1249d7-28af-4d05-bdb1-6c66c87f8936
 # ╠═f90d1f80-b6f6-5a0c-b169-9dd09b3c8445
 # ╠═35d3386f-7648-52cf-8840-e87c6f3765eb
 # ╟─94a13b23-b172-513f-a366-492135bff851
