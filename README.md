@@ -80,6 +80,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/13-Models with memory.jl`: multilevel tadpoles and ponds, chimpanzees with several clusters, the Devil's funnel and non-centered priors.
 * `notebooks/SR2/14-Adventures in covariance.jl`: varying slopes with correlation matrices (cafés, chimpanzees), instrumental variables, the social relations model (656 parameters, sampled with ReverseDiff) and Gaussian processes (islands, primates).
 * `notebooks/SR2/15-Missing data and other opportunities.jl`: measurement error in outcome and predictor, missing data mechanisms, imputation of neocortex values and unknown cats.
+* `notebooks/SR2/16-Generalized linear madness.jl`: scientific models: the cylinder person, strategies of children, nut cracking and the Lotka-Volterra model of lynx and hares (an ODE solved in Julia).
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
 

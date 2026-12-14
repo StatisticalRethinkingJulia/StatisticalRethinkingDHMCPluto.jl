@@ -33,7 +33,7 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 13 Models with memory | [x] tadpoles, ponds, multilevel chimpanzees, the funnel and the non-centered models, with divergence counts |
 | 14 Adventures in covariance | [x] varying slopes with `corr_cholesky_factor` and `LKJCholesky`, instruments, social relations (m14.7 with `ad = :ReverseDiff`), Gaussian processes |
 | 15 Missing data and other opportunities | [x] measurement error, imputation (with and without correlated predictors), discrete cats averaged out |
-| 16 | [ ] |
+| 16 Generalized linear madness | [x] cylinder people, child strategies (simplex mixture), nut cracking, lynx and hares (ODE with a Runge-Kutta solver ForwardDiff differentiates) |
 
 `CausalInference` and `Explorations` notebooks of StatisticalRethinkingCmdStanPluto have no Stan models to translate and are not copied.
 
