@@ -26,7 +26,7 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 08 Conditional manatees | [x] m8.1 - m8.5 written out, with `dhmc_quap` (WAIC, PSIS with `pointwise_loglik` of quap draws); all also with NUTS against Stan |
 | 09.1 - 09.3 | [x] no models: Metropolis and HMC by hand, ported unchanged |
 | 09.4 Easy HMC | [x] m9.1 written out (index variables), NUTS; chain table, pairplot, trace and trank plots |
-| 09.5 | [ ] |
+| 09.5 Care of Markov chains | [x] m9.2 - m9.5, Cauchy, m5.8 / m5.8s2 (`br = asℝ₊`); the wild and non-identified chains also misbehave with DynamicHMC |
 | 10 | no models |
 | 11 God spiked the integers | [x] m11.4, m11.8, m11.9 - m11.11, m11.13, m11.14; [ ] m11.1 - m11.3, m11.5 - m11.7, m11.12, the binomial/Poisson pair |
 | 12 - 16 | [ ] |
