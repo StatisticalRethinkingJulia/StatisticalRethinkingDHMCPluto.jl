@@ -13,6 +13,13 @@ A Stan program becomes three pieces of Julia:
 `TransformedLogDensity(t, model)` adds the log Jacobian of `t`, so the model is
 written on the constrained scale, exactly as in Stan.
 
+## Layout of a notebook
+
+Each Stan model of the CmdStan notebook is shown as Stan code in a markdown
+cell, directly followed by the cell with its DynamicHMC model. The Stan
+programs themselves are run at the end of the notebook, to compare the
+posteriors.
+
 ## Statements
 
 | Stan | Julia |

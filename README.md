@@ -62,6 +62,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/05.3-Categorical variables.jl`: index variables (m5.8, m5.9, m5.10).
 * `notebooks/SR2/06.1-Multicollinearity.jl`: selection distortion (m6.0), the leg models m6.1 and m6.2, and the multicollinear milk models m6.3 - m6.5.
 * `notebooks/SR2/06.2-Post-treatment bias.jl`: the plant growth models m6.6 - m6.8.
+* `notebooks/SR2/06.3-Collider bias.jl`: the happiness models m6.9 and m6.10, and the grandparents models m6.11 and m6.12.
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).

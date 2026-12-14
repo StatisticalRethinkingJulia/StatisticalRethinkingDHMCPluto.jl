@@ -17,7 +17,8 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 05.3 Categorical variables | [x] m5.8, m5.9, m5.10: index variables as vector parameters |
 | 06.1 Multicollinearity | [x] m6.0 - m6.5 with `Regression` |
 | 06.2 Post-treatment bias | [x] m6.6, m6.7, m6.8 written out (growth proportion) |
-| 06.3 - 06.4 | [ ] |
+| 06.3 Collider bias | [x] m6.9 written out (index variable); m6.10 - m6.12 with `Regression` |
+| 06.4 | [ ] |
 | 07.1 - 07.4 | [ ] (needs `pointwise_loglik` for PSIS/WAIC) |
 | 08 | [ ] |
 | 09.1 - 09.5 | [ ] |
