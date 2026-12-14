@@ -78,6 +78,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/11-God spiked the integers.jl`: all models of the chapter, binomial, Poisson and categorical, with PSIS comparisons; the quap models with `dhmc_quap`.
 * `notebooks/SR2/12-Monsters and mixtures.jl`: over-dispersed counts (beta-binomial, gamma-Poisson), zero-inflated Poisson, and the ordered categorical trolley models m12.4 - m12.7.
 * `notebooks/SR2/13-Models with memory.jl`: multilevel tadpoles and ponds, chimpanzees with several clusters, the Devil's funnel and non-centered priors.
+* `notebooks/SR2/14-Adventures in covariance.jl`: varying slopes with correlation matrices (cafés, chimpanzees), instrumental variables, the social relations model (656 parameters, sampled with ReverseDiff) and Gaussian processes (islands, primates).
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
 
