@@ -74,6 +74,7 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 * `notebooks/SR2/09.1-Good King Markov.jl`, `09.2-Metropolis algorithm.jl`, `09.3-Hamiltonian Monte Carlo.jl`: the Metropolis algorithm, high dimensional distributions and HMC by hand (no models).
 * `notebooks/SR2/09.4-Easy HMC.jl`: m9.1 (the ruggedness model m8.3) sampled with NUTS, with the chain diagnostics and plots.
 * `notebooks/SR2/09.5-Care of Markov chains.jl`: wild chains, non-identified parameters, a Cauchy target and the legs model with a constrained slope.
+* `notebooks/SR2/10-Big entropy and the generalized linear model.jl`: maximum entropy, the binomial and link functions, plus two small GLMs on simulated data (not in the book).
 * `notebooks/SR2/11-God spiked the integers.jl`: m11.4, m11.8, m11.9 - m11.11 (with PSIS comparison), m11.13 and m11.14. Chapter 10 has no models.
 
 Which chapters are still to be translated is listed in [docs/Todo.md](docs/Todo.md).
