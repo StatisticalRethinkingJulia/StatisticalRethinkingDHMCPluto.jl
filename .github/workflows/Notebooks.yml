@@ -12,7 +12,9 @@ concurrency:
 
 jobs:
   notebooks:
-    name: Julia ${{ matrix.version }}
+    # The notebooks are split over 4 jobs that run in parallel, each on its own runner.
+    # Chapter 14 is by far the slowest, so the last group sets the length of the run.
+    name: Chapters ${{ matrix.group.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
@@ -20,19 +22,28 @@ jobs:
       matrix:
         version:
           - '1'
+        group:
+          - { name: '00-06', notebooks: 'SR2/00,SR2/02,SR2/03,SR2/04,SR2/05,SR2/06' }
+          - { name: '07-10', notebooks: 'SR2/07,SR2/08,SR2/09,SR2/10' }
+          - { name: '11-13', notebooks: 'SR2/11,SR2/12,SR2/13' }
+          - { name: '14-16', notebooks: 'SR2/14,SR2/15,SR2/16' }
     env:
       # SRP_STAN is not set: the Stan comparisons are skipped, so no CmdStan is needed.
       # test/runtests.jl writes one log per notebook under mktempdir()
       # (not a hidden folder: upload-artifact skips those)
       TMPDIR: ${{ github.workspace }}/nblogs
       SRP_NTASKS: '4'
+      SRP_NOTEBOOKS: ${{ matrix.group.notebooks }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
+      # One cache for the 4 jobs: they install the same project.
       - uses: julia-actions/cache@v3
+        with:
+          include-matrix: false
       # The notebooks activate ~/.julia/dev/StatisticalRethinkingDHMCPluto.
       - name: Link the checkout where the notebooks look for it
         run: |
@@ -48,6 +59,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: notebook-logs
+          name: notebook-logs-${{ matrix.group.name }}
           path: ${{ env.TMPDIR }}/**/*.log
           retention-days: 14
