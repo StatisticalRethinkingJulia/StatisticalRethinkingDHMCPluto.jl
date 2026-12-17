@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '0 5 * * 1'   # Mondays 05:00 UTC
   workflow_dispatch:
+    inputs:
+      chapter14:
+        description: 'Also run chapter 14 (the slowest notebook; the weekly run always does)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,7 +18,8 @@ concurrency:
 jobs:
   notebooks:
     # The notebooks are split over 4 jobs that run in parallel, each on its own runner.
-    # Chapter 14 is by far the slowest, so the last group sets the length of the run.
+    # Chapter 14 is by far the slowest: the weekly run includes it, a manual run only when
+    # its chapter14 input is checked.
     name: Chapters ${{ matrix.group.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -26,7 +32,8 @@ jobs:
           - { name: '00-06', notebooks: 'SR2/00,SR2/02,SR2/03,SR2/04,SR2/05,SR2/06' }
           - { name: '07-10', notebooks: 'SR2/07,SR2/08,SR2/09,SR2/10' }
           - { name: '11-13', notebooks: 'SR2/11,SR2/12,SR2/13' }
-          - { name: '14-16', notebooks: 'SR2/14,SR2/15,SR2/16' }
+          - name: ${{ (github.event_name == 'schedule' || inputs.chapter14) && '14-16' || '15-16' }}
+            notebooks: ${{ (github.event_name == 'schedule' || inputs.chapter14) && 'SR2/14,SR2/15,SR2/16' || 'SR2/15,SR2/16' }}
     env:
       # SRP_STAN is not set: the Stan comparisons are skipped, so no CmdStan is needed.
       # test/runtests.jl writes one log per notebook under mktempdir()
