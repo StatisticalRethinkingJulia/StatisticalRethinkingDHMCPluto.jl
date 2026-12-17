@@ -1,5 +1,7 @@
 # StatisticalRethinkingDHMCPluto.jl
 
+[![Notebooks](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPluto.jl/actions/workflows/Notebooks.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPluto.jl/actions/workflows/Notebooks.yml)
+
 ## Purpose
 
 As stated many times by the author in his [online lectures](https://www.youtube.com/watch?v=ENxTrFf9a7c&list=PLDcUM9US4XdNM4Edgs7weiyIguLSToZRI), StatisticalRethinking is a hands-on course. This project is intended to assist with the hands-on aspect of learning the key ideas in StatisticalRethinking.
@@ -19,11 +21,10 @@ The notebooks need:
 
 Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the DynamicHMC and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)). These cells only run when `compare_stan` is `true`: set it in the notebook's `compare_stan` cell, or start Julia (or Pluto) with the environment variable `SRP_STAN=true`. The default is `false`, so a normal run neither loads CmdStan.jl nor needs a CmdStan installation.
 
-1. Clone this project and StatisticalRethinkingDHMCPlutoSupport into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
+1. Clone this project into `~/.julia/dev` and install its dependencies, including the registered [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl):
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl.git StatisticalRethinkingDHMCPlutoSupport
 $ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPluto.jl.git StatisticalRethinkingDHMCPluto
 $ cd StatisticalRethinkingDHMCPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -45,9 +46,20 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
 
+To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl.git StatisticalRethinkingDHMCPlutoSupport
+$ cd StatisticalRethinkingDHMCPluto
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinkingDHMCPlutoSupport")'
+```
+
+`Pkg.free("StatisticalRethinkingDHMCPlutoSupport")` goes back to the registered version.
+
 ## Usage details
 
-The "rethinking" data files the notebooks use are stored in StatisticalRethinkingDHMCPlutoSupport and can be accessed via `sr_datadir(...)`.
+The "rethinking" data files the notebooks use are stored in [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and can be accessed via `sr_datadir(...)`, which StatisticalRethinkingDHMCPlutoSupport re-exports.
 
 ## Notebooks
 

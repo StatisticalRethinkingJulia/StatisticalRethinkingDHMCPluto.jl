@@ -1,0 +1,53 @@
+name: Notebooks
+
+# Runs every Pluto notebook top to bottom (test/runtests.jl), weekly and on demand.
+on:
+  schedule:
+    - cron: '0 5 * * 1'   # Mondays 05:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notebooks:
+    name: Julia ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - '1'
+    env:
+      # SRP_STAN is not set: the Stan comparisons are skipped, so no CmdStan is needed.
+      # test/runtests.jl writes one log per notebook under mktempdir()
+      # (not a hidden folder: upload-artifact skips those)
+      TMPDIR: ${{ github.workspace }}/nblogs
+      SRP_NTASKS: '4'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v3
+      # The notebooks activate ~/.julia/dev/StatisticalRethinkingDHMCPluto.
+      - name: Link the checkout where the notebooks look for it
+        run: |
+          mkdir -p ~/.julia/dev
+          ln -sfn "$GITHUB_WORKSPACE" ~/.julia/dev/StatisticalRethinkingDHMCPluto
+      - name: Instantiate the project
+        run: |
+          mkdir -p "$TMPDIR"
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
+      - name: Run the notebooks
+        run: julia --project=. test/runtests.jl
+      - name: Upload the notebook logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: notebook-logs
+          path: ${{ env.TMPDIR }}/**/*.log
+          retention-days: 14

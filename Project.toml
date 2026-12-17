@@ -43,9 +43,6 @@ StatisticalRethinkingDHMCPlutoSupport = "3d5a432c-cef1-4174-bdfb-05b672dd7702"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsFuns = "4c63d2b9-4356-54db-8cca-17b64c39e42c"
 
-[sources]
-StatisticalRethinkingDHMCPlutoSupport = {path = "../StatisticalRethinkingDHMCPlutoSupport"}
-
 [compat]
 StatisticalRethinking = "6"
 StatisticalRethinkingDHMCPlutoSupport = "0.1"
