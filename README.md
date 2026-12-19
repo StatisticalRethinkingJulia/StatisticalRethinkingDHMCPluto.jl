@@ -102,6 +102,10 @@ Any feedback is appreciated. Please open an issue if you have questions or sugge
 
 `test/runtests.jl` runs the notebooks and checks that every cell runs. How to use it, with examples of the `SRP_...` variables that select notebooks and control the run, is described in [Testing the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/testing/) in the StatisticalRethinking.jl documentation.
 
+## License
+
+The code in this project is released under the [MIT License](LICENSE.md). The datasets come with StatisticalRethinking.jl and remain under the terms of their original sources.
+
 ## Acknowledgements
 
 Of course, without the excellent textbook by Richard McElreath, this project would not have been possible. The author has also been supportive of this work and gave permission to use the datasets.
