@@ -43,8 +43,6 @@ cars = CSV.read(sr_datadir("cars.csv"), DataFrame)
 
 # ╔═╡ 8fb58a17-46db-5418-b624-c9db574af162
 md"""
-m7.19 is a Gaussian regression with priors `normal(0, 100)` for `a` and `normal(0, 10)` for `b`, so a `Regression` (see 05.1):
-
 The Stan model `stan7_19` of the CmdStan notebook:
 
 ```stan
@@ -67,12 +65,33 @@ model {
 ```
 """
 
+# ╔═╡ 00541399-3395-4824-b48c-2f5300d653f8
+begin
+	struct M7_19
+		dist::Vector{Float64}
+		speed::Vector{Float64}
+	end
+
+	function (m::M7_19)(θ)
+		(; a, b, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 100), a) + logpdf(Normal(0, 10), b) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.dist)
+			lp += logpdf(Normal(a + b * m.speed[i], sigma), m.dist[i])
+		end
+		lp
+	end
+
+	t7_19 = as((a = asℝ, b = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 5aecae53-e412-5f9a-bd5d-116263a5ed25
-m7_19 = Regression(Float64.(cars.dist), (b = Float64.(cars.speed),), 100.0, 10.0);
+m7_19 = M7_19(cars.dist, cars.speed);
 
 # ╔═╡ 97ba471a-5a9e-51e2-85a2-dd0486dfc8a7
 begin
-	q7_19 = dhmc_quap(m7_19, transformation(m7_19); init = (a = 0.0, b = 1.0, sigma = 10.0))
+	q7_19 = dhmc_quap(m7_19, t7_19; init = (a = 0.0, b = 1.0, sigma = 10.0))
 	post7_19 = posterior_df(q7_19; draws = 1000, rng = Xoshiro(94))
 	model_summary(post7_19, [:a, :b, :sigma])
 end
@@ -785,7 +804,7 @@ end
 # ╔═╡ baef650b-d82f-507b-8c3a-c3d140422373
 if compare_stan
 	stan_models = [
-		("m7.19", stan7_19, (N = nrow(cars), speed = cars.speed, dist = cars.dist), m7_19, transformation(m7_19)),
+		("m7.19", stan7_19, (N = nrow(cars), speed = cars.speed, dist = cars.dist), m7_19, t7_19),
 		("m6.6", stan6_6, data_plants, m6_6, t6_6),
 		("m6.7", stan6_7, data_plants, m6_7, t6_7),
 		("m6.8", stan6_8, data_plants, m6_8, t6_8),
@@ -857,6 +876,7 @@ end
 # ╟─f0e9c6c8-32bc-5cc2-b19c-1369d95cc0ce
 # ╠═70256e97-6ea5-59cf-b0d4-59f35ccdac13
 # ╟─8fb58a17-46db-5418-b624-c9db574af162
+# ╠═00541399-3395-4824-b48c-2f5300d653f8
 # ╠═5aecae53-e412-5f9a-bd5d-116263a5ed25
 # ╠═97ba471a-5a9e-51e2-85a2-dd0486dfc8a7
 # ╟─53c6bc6e-a273-5f01-8379-2307a0a026eb

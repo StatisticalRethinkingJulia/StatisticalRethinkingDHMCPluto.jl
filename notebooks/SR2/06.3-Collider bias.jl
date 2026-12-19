@@ -196,7 +196,7 @@ md" #### Julia code snippet 6.24"
 
 # ╔═╡ 7b5223e4-ae85-5396-bda1-1aae3fe7debc
 md"""
-The Stan model m6.10 of the CmdStan notebook, without marriage status: a `Regression` with priors `Normal(0, 1)` for `a` and `Normal(0, 2)` for `bA`.
+The Stan model m6.10 of the CmdStan notebook, without marriage status:
 
 ```stan
 data {
@@ -220,10 +220,31 @@ model {
 ```
 """
 
+# ╔═╡ b0a72677-dd30-42f4-903a-3805373a40f8
+begin
+	struct M6_10
+		happiness::Vector{Float64}
+		A::Vector{Float64}
+	end
+
+	function (m::M6_10)(θ)
+		(; a, bA, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 1), a) + logpdf(Normal(0, 2), bA) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.happiness)
+			lp += logpdf(Normal(a + bA * m.A[i], sigma), m.happiness[i])
+		end
+		lp
+	end
+
+	t6_10 = as((a = asℝ, bA = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 7dc06b21-0c2b-5899-956b-afb35690ad10
 begin
-	m6_10 = Regression(df2.happiness, (bA = df2.A,), Normal(0, 1), Normal(0, 2))
-	r6_10 = dhmc_sample(m6_10, transformation(m6_10); rng = Xoshiro(610))
+	m6_10 = M6_10(df2.happiness, df2.A)
+	r6_10 = dhmc_sample(m6_10, t6_10; rng = Xoshiro(610))
 	dhmc_summary(r6_10)
 end
 
@@ -323,7 +344,7 @@ md" #### Julia code snippet 6.27"
 
 # ╔═╡ 41cabc54-c63b-55d0-bffa-f93ee8202112
 md"""
-The Stan model m6.11 of the CmdStan notebook, a `Regression`:
+The Stan model m6.11 of the CmdStan notebook:
 
 ```stan
 data {
@@ -350,10 +371,33 @@ model {
 ```
 """
 
+# ╔═╡ 6ab91cff-a38e-4901-b16c-489ebb0ebe2c
+begin
+	struct M6_11
+		C::Vector{Float64}
+		P::Vector{Float64}
+		G::Vector{Float64}
+	end
+
+	function (m::M6_11)(θ)
+		(; a, b_PC, b_GC, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 1), a) + logpdf(Normal(0, 1), b_PC) +
+			logpdf(Normal(0, 1), b_GC) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.C)
+			lp += logpdf(Normal(a + b_PC * m.P[i] + b_GC * m.G[i], sigma), m.C[i])
+		end
+		lp
+	end
+
+	t6_11 = as((a = asℝ, b_PC = asℝ, b_GC = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ f2dcdde1-3b23-5a6f-8a8f-7655a8a49dea
 begin
-	m6_11 = Regression(df3.C, (b_PC = df3.P, b_GC = df3.G), 1.0, 1.0)
-	r6_11 = dhmc_sample(m6_11, transformation(m6_11); rng = Xoshiro(611))
+	m6_11 = M6_11(df3.C, df3.P, df3.G)
+	r6_11 = dhmc_sample(m6_11, t6_11; rng = Xoshiro(611))
 	dhmc_summary(r6_11)
 end
 
@@ -429,10 +473,34 @@ model {
 ```
 """
 
+# ╔═╡ cf07d09d-c22b-4847-a6b4-aafc3a95ca18
+begin
+	struct M6_12
+		C::Vector{Float64}
+		P::Vector{Float64}
+		G::Vector{Float64}
+		U::Vector{Float64}
+	end
+
+	function (m::M6_12)(θ)
+		(; a, b_PC, b_GC, b_U, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 1), a) + logpdf(Normal(0, 1), b_PC) +
+			logpdf(Normal(0, 1), b_GC) + logpdf(Normal(0, 1), b_U) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.C)
+			lp += logpdf(Normal(a + b_PC * m.P[i] + b_GC * m.G[i] + b_U * m.U[i], sigma), m.C[i])
+		end
+		lp
+	end
+
+	t6_12 = as((a = asℝ, b_PC = asℝ, b_GC = asℝ, b_U = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 9265c627-5767-5f8b-b8f9-e1b43bbf01f2
 begin
-	m6_12 = Regression(df3.C, (b_PC = df3.P, b_GC = df3.G, b_U = df3.U), 1.0, 1.0)
-	r6_12 = dhmc_sample(m6_12, transformation(m6_12); rng = Xoshiro(612))
+	m6_12 = M6_12(df3.C, df3.P, df3.G, df3.U)
+	r6_12 = dhmc_sample(m6_12, t6_12; rng = Xoshiro(612))
 	dhmc_summary(r6_12)
 end
 
@@ -620,17 +688,20 @@ end
 # ╠═9d819e96-4ea7-5078-9483-78a9395583e1
 # ╟─c99bc2b8-1e7a-53c9-9954-4d4aac21d1f1
 # ╟─7b5223e4-ae85-5396-bda1-1aae3fe7debc
+# ╠═b0a72677-dd30-42f4-903a-3805373a40f8
 # ╠═7dc06b21-0c2b-5899-956b-afb35690ad10
 # ╟─2ac78383-7874-5628-b9d8-14250add67cb
 # ╟─c032a405-57b6-5c6b-964c-7f33bec5ee7c
 # ╠═d4130c37-2c50-5950-84d8-c60fbcb8203f
 # ╟─260bae65-4855-58e9-8ed4-562096e84a68
 # ╟─41cabc54-c63b-55d0-bffa-f93ee8202112
+# ╠═6ab91cff-a38e-4901-b16c-489ebb0ebe2c
 # ╠═f2dcdde1-3b23-5a6f-8a8f-7655a8a49dea
 # ╠═eb8dce21-a510-5dc0-a765-76c588566f2e
 # ╠═c1b6cd97-b573-5efd-b0bf-1a34f8d0f221
 # ╟─45012662-cb8f-51c5-a18d-aa967f39c70e
 # ╟─fa3a2ef1-041e-5265-a64a-adf5c266ff36
+# ╠═cf07d09d-c22b-4847-a6b4-aafc3a95ca18
 # ╠═9265c627-5767-5f8b-b8f9-e1b43bbf01f2
 # ╟─0b9ecb2f-3b9b-5073-8633-775c4b1d8a17
 # ╟─7bfc8a8e-00b7-539d-954d-88e415738620

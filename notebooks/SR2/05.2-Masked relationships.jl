@@ -85,7 +85,7 @@ md" The draft model m5.5_draft, fitted to the complete cases."
 md"""
 ##### The DynamicHMC models
 
-Except m5.7_A, the Stan models of this notebook are Gaussian regressions of the form introduced in the 05.1 notebook, so they use `Regression` from the support package: `Regression(y, (bN = NC,), a_sd, b_sd)` is the model with outcome `y`, intercept `a ~ Normal(0, a_sd)`, slope `bN ~ Normal(0, b_sd)` on predictor `NC`, and `sigma ~ Exponential(1)`. `transformation(m)` gives its transformation.
+Each Stan model of the CmdStan notebook is directly followed by its DynamicHMC version, as in the 05.1 notebook.
 """
 
 # ╔═╡ 27081760-a584-54ea-b94f-0cc0a1a4656f
@@ -114,10 +114,31 @@ model {
 ```
 """
 
+# ╔═╡ 0cdc9de4-2c5d-4784-842f-30092efb69d7
+begin
+	struct M5_5_draft
+		K::Vector{Float64}
+		NC::Vector{Float64}
+	end
+
+	function (m::M5_5_draft)(θ)
+		(; a, bN, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 1), a) + logpdf(Normal(0, 1), bN) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bN * m.NC[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t5_5_draft = as((a = asℝ, bN = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 19e10296-fc4a-5b8b-ab18-092bd66d4f20
 begin
-	m5_5_draft = Regression(df.kcal_per_g_s, (bN = df.neocortex_perc_s,), 1.0, 1.0)
-	r5_5_draft = dhmc_sample(m5_5_draft, transformation(m5_5_draft); rng = Xoshiro(550))
+	m5_5_draft = M5_5_draft(df.kcal_per_g_s, df.neocortex_perc_s)
+	r5_5_draft = dhmc_sample(m5_5_draft, t5_5_draft; rng = Xoshiro(550))
 	dhmc_summary(r5_5_draft)
 end
 
@@ -184,10 +205,31 @@ model {
 ```
 """
 
+# ╔═╡ 99dd6fcc-424e-4c2b-8315-5de1a6ae3335
+begin
+	struct M5_5_1
+		K::Vector{Float64}
+		NC::Vector{Float64}
+	end
+
+	function (m::M5_5_1)(θ)
+		(; a, bN, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bN) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bN * m.NC[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t5_5_1 = as((a = asℝ, bN = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 1513b2b9-3f9d-5a3b-8b90-475d7b40aa0c
 begin
-	m5_5_1 = Regression(df.kcal_per_g_s, (bN = df.neocortex_perc_s,), 0.2, 0.5)
-	r5_5_1 = dhmc_sample(m5_5_1, transformation(m5_5_1); rng = Xoshiro(551))
+	m5_5_1 = M5_5_1(df.kcal_per_g_s, df.neocortex_perc_s)
+	r5_5_1 = dhmc_sample(m5_5_1, t5_5_1; rng = Xoshiro(551))
 	dhmc_summary(r5_5_1)
 end
 
@@ -225,10 +267,31 @@ model {
 ```
 """
 
+# ╔═╡ 06199ce1-9634-4e82-97db-94d18aa290e6
+begin
+	struct M5_5_2
+		K::Vector{Float64}
+		LM::Vector{Float64}
+	end
+
+	function (m::M5_5_2)(θ)
+		(; a, bLM, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bLM) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bLM * m.LM[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t5_5_2 = as((a = asℝ, bLM = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ a53a727d-5c02-5113-8ae4-fcb0081f4aae
 begin
-	m5_5_2 = Regression(df.kcal_per_g_s, (bLM = df.lmass_s,), 0.2, 0.5)
-	r5_5_2 = dhmc_sample(m5_5_2, transformation(m5_5_2); rng = Xoshiro(552))
+	m5_5_2 = M5_5_2(df.kcal_per_g_s, df.lmass_s)
+	r5_5_2 = dhmc_sample(m5_5_2, t5_5_2; rng = Xoshiro(552))
 	dhmc_summary(r5_5_2)
 end
 
@@ -295,10 +358,31 @@ model {
 ```
 """
 
+# ╔═╡ 8d43605e-3fc2-49c0-9d53-e71ff0497dd5
+begin
+	struct M5_5
+		K::Vector{Float64}
+		NC::Vector{Float64}
+	end
+
+	function (m::M5_5)(θ)
+		(; a, bN, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bN) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bN * m.NC[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t5_5 = as((a = asℝ, bN = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 770b08fc-5768-539a-be0a-ba242d6dafb0
 begin
-	m5_5 = Regression(df.kcal_per_g_s, (bN = df.neocortex_perc_s,), 0.2, 0.5)
-	r5_5 = dhmc_sample(m5_5, transformation(m5_5); rng = Xoshiro(55))
+	m5_5 = M5_5(df.kcal_per_g_s, df.neocortex_perc_s)
+	r5_5 = dhmc_sample(m5_5, t5_5; rng = Xoshiro(55))
 	dhmc_summary(r5_5)
 end
 
@@ -330,10 +414,31 @@ model {
 ```
 """
 
+# ╔═╡ afb2f4f8-8aed-4a75-b5d9-c1afbd80abe2
+begin
+	struct M5_6
+		K::Vector{Float64}
+		M::Vector{Float64}
+	end
+
+	function (m::M5_6)(θ)
+		(; a, bM, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bM) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bM * m.M[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t5_6 = as((a = asℝ, bM = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 832b2547-5114-5e73-8424-590a2bd9f516
 begin
-	m5_6 = Regression(df.kcal_per_g_s, (bM = df.lmass_s,), 0.2, 0.5)
-	r5_6 = dhmc_sample(m5_6, transformation(m5_6); rng = Xoshiro(56))
+	m5_6 = M5_6(df.kcal_per_g_s, df.lmass_s)
+	r5_6 = dhmc_sample(m5_6, t5_6; rng = Xoshiro(56))
 	dhmc_summary(r5_6)
 end
 
@@ -368,10 +473,33 @@ model {
 ```
 """
 
+# ╔═╡ fda0e506-a905-4b59-9e52-24ced0aef7c1
+begin
+	struct M5_7
+		K::Vector{Float64}
+		M::Vector{Float64}
+		NC::Vector{Float64}
+	end
+
+	function (m::M5_7)(θ)
+		(; a, bM, bN, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bM) +
+			logpdf(Normal(0, 0.5), bN) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bM * m.M[i] + bN * m.NC[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t5_7 = as((a = asℝ, bM = asℝ, bN = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ e8e6e0f5-c3ce-5160-af10-0b2a88c2c435
 begin
-	m5_7 = Regression(df.kcal_per_g_s, (bM = df.lmass_s, bN = df.neocortex_perc_s), 0.2, 0.5)
-	r5_7 = dhmc_sample(m5_7, transformation(m5_7); rng = Xoshiro(57))
+	m5_7 = M5_7(df.kcal_per_g_s, df.lmass_s, df.neocortex_perc_s)
+	r5_7 = dhmc_sample(m5_7, t5_7; rng = Xoshiro(57))
 	dhmc_summary(r5_7)
 end
 
@@ -499,7 +627,7 @@ end;
 
 # ╔═╡ 29750d1f-1c31-5caa-a2de-cee333afd1b2
 md"""
-m5.7_A has two outcomes, K and NC, each with its own regression, so it is written out rather than built from `Regression`:
+m5.7_A has two outcomes, K and NC, each with its own regression:
 """
 
 # ╔═╡ 4589812d-990f-59f3-a7a2-08818f49bb7c
@@ -1096,6 +1224,7 @@ end
 # ╟─030109d5-ac0c-5ec9-a8bc-ec66ed6cd825
 # ╟─5939fc75-b3a1-51f9-832c-775a79612f7a
 # ╟─27081760-a584-54ea-b94f-0cc0a1a4656f
+# ╠═0cdc9de4-2c5d-4784-842f-30092efb69d7
 # ╠═19e10296-fc4a-5b8b-ab18-092bd66d4f20
 # ╠═45e70102-8e7a-529b-b690-4a8563d5873e
 # ╟─b19ace58-b9d2-53c6-9ae5-0a68831f10b7
@@ -1104,19 +1233,24 @@ end
 # ╟─3ce646d6-3ab3-551f-b966-5ff49fe24798
 # ╟─18b46c78-b231-5f82-a1f4-cdcfc791afa6
 # ╟─62853034-5b6f-55b9-9f6a-5630fb7a163a
+# ╠═99dd6fcc-424e-4c2b-8315-5de1a6ae3335
 # ╠═1513b2b9-3f9d-5a3b-8b90-475d7b40aa0c
 # ╠═75a43957-a856-51c3-a64e-51aceb25a55f
 # ╟─2086217c-9644-592b-b654-282f18b16638
+# ╠═06199ce1-9634-4e82-97db-94d18aa290e6
 # ╠═a53a727d-5c02-5113-8ae4-fcb0081f4aae
 # ╠═4f933d96-de11-523c-829d-bd2b304ca207
 # ╟─806f1a82-b735-5ac1-abed-aef2a9c63995
 # ╠═f9182311-4a6f-553a-9f2f-59a086977db9
 # ╠═0f0fe84b-844e-5832-b93e-e3d46e3dc915
 # ╟─411257d7-5826-584f-8c6c-4f82a5fda623
+# ╠═8d43605e-3fc2-49c0-9d53-e71ff0497dd5
 # ╠═770b08fc-5768-539a-be0a-ba242d6dafb0
 # ╟─c6facf85-60e2-541e-82e6-7d06ebb607e3
+# ╠═afb2f4f8-8aed-4a75-b5d9-c1afbd80abe2
 # ╠═832b2547-5114-5e73-8424-590a2bd9f516
 # ╟─de35e1ad-91a2-5a64-bcad-d017b19a5048
+# ╠═fda0e506-a905-4b59-9e52-24ced0aef7c1
 # ╠═e8e6e0f5-c3ce-5160-af10-0b2a88c2c435
 # ╟─c04113f6-c96e-5a7d-97e4-cf61625e0d69
 # ╠═778ca38d-7164-5d9d-a1e7-a163112a8168

@@ -102,16 +102,17 @@ in the transformation and `a[m.clade_id[i]]` in the model. A vectorized prior
 draws are named `a.1`, `a.2`, …, as in Stan's `posterior_df`. See the 05.3
 notebook.
 
-## Families of models
+## Gaussian regressions
 
-When several Stan models of a notebook differ only in their predictors, one
-struct can serve them all; see `Regression` in the support package, used from
-the 05.1 notebook on. Its predictors are a NamedTuple keyed by the name of
-their slope, and `transformation(m)` builds the matching transformation:
+Many models of chapters 5 and 6 differ only in their predictors and priors. The
+notebooks write each one out, next to its Stan version. For your own models of
+this form, the support package has a shortcut, `Regression`. Its predictors are
+a NamedTuple keyed by the name of their slope, and `transformation(m)` builds the
+matching transformation:
 
 ```julia
-transformation(m::Regression) =
-    as(NamedTuple{(:a, keys(m.x)..., :sigma)}((asℝ, map(_ -> asℝ, values(m.x))..., asℝ₊)))
+m5_3 = Regression(D, (bA = A, bM = M), 0.2, 0.5)   # prior sds of a and of the slopes
+r5_3 = dhmc_sample(m5_3, transformation(m5_3))
 ```
 
 ## Quadratic approximation

@@ -54,50 +54,15 @@ describe(waffles)
 
 # ╔═╡ 13a90794-bdc9-58a9-a4af-207d51ae2f74
 md"""
-##### One DynamicHMC model for the regressions of this chapter
+##### The DynamicHMC models
 
-Most Stan models of the CmdStan notebook have the same form: an outcome, an intercept `a`, one slope per predictor, and `sigma`, with the priors `a ~ normal(0, a_sd)`, each slope `~ normal(0, b_sd)` and `sigma ~ exponential(1)`. For example m5.3:
+Each Stan model of the CmdStan notebook is directly followed by its DynamicHMC version. The `data` block becomes the fields of a struct, the `model` block its log density, and the `parameters` block a transformation: `asℝ` for an unconstrained parameter, `asℝ₊` for a positive one. Stan's `exponential(1)` is a rate; Julia's `Exponential` takes the scale, which is the same for a rate of 1.
 
-```stan
-model {
-  vector[N] mu = a + bA * A + bM * M;
-  a ~ normal( 0 , 0.2 );
-  bA ~ normal( 0 , 0.5 );
-  bM ~ normal( 0 , 0.5 );
-  sigma ~ exponential( 1 );
-  D ~ normal( mu , sigma );
-}
-```
-
-So one struct serves them all: `Regression`, from the support package. Its predictors are a NamedTuple keyed by the name of their slope: `(bA = A, bM = M)` gives the parameters `a`, `bA`, `bM` and `sigma` of m5.3. `transformation(m)` builds the matching transformation: the slopes and `a` are unconstrained, `sigma` is positive. Stan's `exponential(1)` is a rate; Julia's `Exponential` takes the scale, which is the same for a rate of 1.
-
-The definition, in the support package:
+Many models of chapters 5 and 6 have the same form: an outcome, an intercept `a`, one slope per predictor, and `sigma`. They are written out here to show each model next to its Stan version. For your own models of this form, the support package has a shortcut, `Regression`. With it, m5.3 below would be:
 
 ```julia
-struct Regression{X <: NamedTuple}
-    y::Vector{Float64}       # outcome (empty: sample the priors)
-    x::X                     # predictors, keyed by the name of their slope
-    a_prior::Normal{Float64}
-    b_prior::Normal{Float64}
-end
-
-Regression(y, x::NamedTuple, a_sd::Real, b_sd::Real) =
-    Regression(y, x, Normal(0, a_sd), Normal(0, b_sd))
-
-function (m::Regression)(θ)
-    lp = logpdf(m.a_prior, θ.a) + logpdf(Exponential(1), θ.sigma)
-    for k in keys(m.x)
-        lp += logpdf(m.b_prior, θ[k])
-    end
-    for i in eachindex(m.y)
-        mu = θ.a + sum(θ[k] * m.x[k][i] for k in keys(m.x))
-        lp += logpdf(Normal(mu, θ.sigma), m.y[i])
-    end
-    lp
-end
-
-transformation(m::Regression) =
-    as(NamedTuple{(:a, keys(m.x)..., :sigma)}((asℝ, map(_ -> asℝ, values(m.x))..., asℝ₊)))
+m5_3 = Regression(D, (bA = A, bM = M), 0.2, 0.5)   # prior sds of a and of the slopes
+r5_3 = dhmc_sample(m5_3, transformation(m5_3))
 ```
 """
 
@@ -129,10 +94,31 @@ The Stan model `stan5_0` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ 75bd4a66-71ff-4845-8344-dc3086867ac3
+begin
+	struct M5_0
+		D::Vector{Float64}
+		W::Vector{Float64}
+	end
+
+	function (m::M5_0)(θ)
+		(; a, bW, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 5), a) + logpdf(Normal(0, 5), bW) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.D)
+			lp += logpdf(Normal(a + bW * m.W[i], sigma), m.D[i])
+		end
+		lp
+	end
+
+	t5_0 = as((a = asℝ, bW = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ ab3228fe-424c-59a0-9d95-f8e2bc689b38
 begin
-	m5_0 = Regression(waffles.Divorce, (bW = waffles.Whpm,), 5.0, 5.0)
-	r5_0 = dhmc_sample(m5_0, transformation(m5_0); rng = Xoshiro(50))
+	m5_0 = M5_0(waffles.Divorce, waffles.Whpm)
+	r5_0 = dhmc_sample(m5_0, t5_0; rng = Xoshiro(50))
 	dhmc_summary(r5_0)
 end
 
@@ -200,10 +186,24 @@ The Stan model `stan5_1_1` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ e013a686-ff32-46b0-8e33-c0d20d986f6d
+begin
+	# No likelihood, so no data: the model samples the priors
+	struct M5_1_1 end
+
+	function (m::M5_1_1)(θ)
+		(; a, bA, sigma) = θ
+		# Priors
+		logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bA) + logpdf(Exponential(1), sigma)
+	end
+
+	t5_1_1 = as((a = asℝ, bA = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 535e77eb-879b-5495-81f5-575b3d9d1268
 begin
-	m5_1_1 = Regression(Float64[], (bA = waffles.MedianAgeMarriage_s,), 0.2, 0.5)
-	r5_1_1 = dhmc_sample(m5_1_1, transformation(m5_1_1); rng = Xoshiro(511))
+	m5_1_1 = M5_1_1()
+	r5_1_1 = dhmc_sample(m5_1_1, t5_1_1; rng = Xoshiro(511))
 	dhmc_summary(r5_1_1)
 end
 
@@ -264,10 +264,31 @@ The Stan model `stan5_1` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ 71cd4605-0535-4b52-84e6-aa8edfdce2db
+begin
+	struct M5_1
+		D::Vector{Float64}
+		A::Vector{Float64}
+	end
+
+	function (m::M5_1)(θ)
+		(; a, bA, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bA) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.D)
+			lp += logpdf(Normal(a + bA * m.A[i], sigma), m.D[i])
+		end
+		lp
+	end
+
+	t5_1 = as((a = asℝ, bA = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 9845d571-f763-5cf6-bdf3-839ee8f546f9
 begin
-	m5_1 = Regression(waffles.Divorce_s, (bA = waffles.MedianAgeMarriage_s,), 0.2, 0.5)
-	r5_1 = dhmc_sample(m5_1, transformation(m5_1); rng = Xoshiro(51))
+	m5_1 = M5_1(waffles.Divorce_s, waffles.MedianAgeMarriage_s)
+	r5_1 = dhmc_sample(m5_1, t5_1; rng = Xoshiro(51))
 	dhmc_summary(r5_1)
 end
 
@@ -325,10 +346,31 @@ The Stan model `stan5_2` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ 01287bb9-1903-473e-b6c9-72040fde5ec2
+begin
+	struct M5_2
+		D::Vector{Float64}
+		M::Vector{Float64}
+	end
+
+	function (m::M5_2)(θ)
+		(; a, bM, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bM) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.D)
+			lp += logpdf(Normal(a + bM * m.M[i], sigma), m.D[i])
+		end
+		lp
+	end
+
+	t5_2 = as((a = asℝ, bM = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ e6074ba6-ceb4-50f8-ae33-f50a19ac8324
 begin
-	m5_2 = Regression(waffles.Divorce_s, (bM = waffles.Marriage_s,), 0.2, 0.5)
-	r5_2 = dhmc_sample(m5_2, transformation(m5_2); rng = Xoshiro(52))
+	m5_2 = M5_2(waffles.Divorce_s, waffles.Marriage_s)
+	r5_2 = dhmc_sample(m5_2, t5_2; rng = Xoshiro(52))
 	dhmc_summary(r5_2)
 end
 
@@ -522,10 +564,33 @@ model {
 ```
 """
 
+# ╔═╡ ae404399-17ef-40e7-9903-cc577f4d3f1b
+begin
+	struct M5_3
+		D::Vector{Float64}
+		A::Vector{Float64}
+		M::Vector{Float64}
+	end
+
+	function (m::M5_3)(θ)
+		(; a, bA, bM, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bA) +
+			logpdf(Normal(0, 0.5), bM) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.D)
+			lp += logpdf(Normal(a + bA * m.A[i] + bM * m.M[i], sigma), m.D[i])
+		end
+		lp
+	end
+
+	t5_3 = as((a = asℝ, bA = asℝ, bM = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 90ac4caf-8bb7-55d7-a8d0-051416a1b38d
 begin
-	m5_3 = Regression(waffles.Divorce_s, (bA = waffles.MedianAgeMarriage_s, bM = waffles.Marriage_s), 0.2, 0.5)
-	r5_3 = dhmc_sample(m5_3, transformation(m5_3); rng = Xoshiro(53))
+	m5_3 = M5_3(waffles.Divorce_s, waffles.MedianAgeMarriage_s, waffles.Marriage_s)
+	r5_3 = dhmc_sample(m5_3, t5_3; rng = Xoshiro(53))
 	dhmc_summary(r5_3)
 end
 
@@ -598,10 +663,31 @@ model {
 ```
 """
 
+# ╔═╡ 3fa872b3-35f9-49d9-9a32-f348ccc77543
+begin
+	struct M5_4
+		M::Vector{Float64}
+		A::Vector{Float64}
+	end
+
+	function (m::M5_4)(θ)
+		(; a, bAM, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bAM) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.M)
+			lp += logpdf(Normal(a + bAM * m.A[i], sigma), m.M[i])
+		end
+		lp
+	end
+
+	t5_4 = as((a = asℝ, bAM = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 4db92bdf-9638-5831-a665-9945e90264f3
 begin
-	m5_4 = Regression(waffles.Marriage_s, (bAM = waffles.MedianAgeMarriage_s,), 0.2, 0.5)
-	r5_4 = dhmc_sample(m5_4, transformation(m5_4); rng = Xoshiro(54))
+	m5_4 = M5_4(waffles.Marriage_s, waffles.MedianAgeMarriage_s)
+	r5_4 = dhmc_sample(m5_4, t5_4; rng = Xoshiro(54))
 	dhmc_summary(r5_4)
 end
 
@@ -636,10 +722,31 @@ model {
 ```
 """
 
+# ╔═╡ 54f023ff-d577-4dc9-9230-75278bb45505
+begin
+	struct M5_5
+		A::Vector{Float64}
+		M::Vector{Float64}
+	end
+
+	function (m::M5_5)(θ)
+		(; a, bMA, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bMA) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.A)
+			lp += logpdf(Normal(a + bMA * m.M[i], sigma), m.A[i])
+		end
+		lp
+	end
+
+	t5_5 = as((a = asℝ, bMA = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 17aa93c9-4dc2-5bcc-b932-f6ac086e768d
 begin
-	m5_5 = Regression(waffles.MedianAgeMarriage_s, (bMA = waffles.Marriage_s,), 0.2, 0.5)
-	r5_5 = dhmc_sample(m5_5, transformation(m5_5); rng = Xoshiro(55))
+	m5_5 = M5_5(waffles.MedianAgeMarriage_s, waffles.Marriage_s)
+	r5_5 = dhmc_sample(m5_5, t5_5; rng = Xoshiro(55))
 	dhmc_summary(r5_5)
 end
 
@@ -692,10 +799,31 @@ model {
 ```
 """
 
+# ╔═╡ 041969a2-46b8-425d-96a7-3240d8f7fd50
+begin
+	struct M5_5a
+		D::Vector{Float64}
+		M_res::Vector{Float64}
+	end
+
+	function (m::M5_5a)(θ)
+		(; a, b, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), b) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.D)
+			lp += logpdf(Normal(a + b * m.M_res[i], sigma), m.D[i])
+		end
+		lp
+	end
+
+	t5_5a = as((a = asℝ, b = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ c9ea0ccc-a957-582a-b52c-181e5e1c5080
 begin
-	m5_5a = Regression(res_df.D, (b = res_df.AM_res,), 0.2, 0.5)
-	r5_5a = dhmc_sample(m5_5a, transformation(m5_5a); rng = Xoshiro(551))
+	m5_5a = M5_5a(res_df.D, res_df.AM_res)
+	r5_5a = dhmc_sample(m5_5a, t5_5a; rng = Xoshiro(551))
 	dhmc_summary(r5_5a)
 end
 
@@ -730,10 +858,31 @@ model {
 ```
 """
 
+# ╔═╡ 2c48e25a-4a74-4943-bf6c-f45a49f836d4
+begin
+	struct M5_5b
+		D::Vector{Float64}
+		MA_res::Vector{Float64}
+	end
+
+	function (m::M5_5b)(θ)
+		(; a, b, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), b) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.D)
+			lp += logpdf(Normal(a + b * m.MA_res[i], sigma), m.D[i])
+		end
+		lp
+	end
+
+	t5_5b = as((a = asℝ, b = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ d3d6ada3-3369-50de-ad0e-ef0e38b2301f
 begin
-	m5_5b = Regression(res_df.D, (b = res_df.MA_res,), 0.2, 0.5)
-	r5_5b = dhmc_sample(m5_5b, transformation(m5_5b); rng = Xoshiro(552))
+	m5_5b = M5_5b(res_df.D, res_df.MA_res)
+	r5_5b = dhmc_sample(m5_5b, t5_5b; rng = Xoshiro(552))
 	dhmc_summary(r5_5b)
 end
 
@@ -904,7 +1053,7 @@ md" #### Julia code snippet 5.19"
 
 # ╔═╡ b6cbdf97-5f9e-5e85-8caf-e24ab70b53b9
 md"""
-m5.3_A has two outcomes, M and D, each with its own regression: a model of the whole DAG A → M → D, A → D. The generic `Regression` has one outcome, so this model is written out:
+m5.3_A has two outcomes, M and D, each with its own regression: a model of the whole DAG A → M → D, A → D.
 """
 
 # ╔═╡ a465f4ec-e68b-5ba9-a40a-44e85c5af891
@@ -1401,6 +1550,7 @@ end
 # ╠═dcc47353-cb91-5e78-81cf-6494815b7900
 # ╟─13a90794-bdc9-58a9-a4af-207d51ae2f74
 # ╟─d1f5d74b-8f13-51ce-8925-80aace39a98b
+# ╠═75bd4a66-71ff-4845-8344-dc3086867ac3
 # ╠═ab3228fe-424c-59a0-9d95-f8e2bc689b38
 # ╠═c432a521-5f69-5493-830a-14456c4b0c97
 # ╠═0c1e93a4-e469-59ec-823a-52e1b22b8669
@@ -1409,17 +1559,20 @@ end
 # ╠═ca2dc0e3-01a5-5a44-8a37-eb5ba0bf2b8b
 # ╟─63ed142d-5484-52e3-95c8-a9befee8f57a
 # ╟─969f7cd8-0dc4-5801-b630-a17f0eddf56d
+# ╠═e013a686-ff32-46b0-8e33-c0d20d986f6d
 # ╠═535e77eb-879b-5495-81f5-575b3d9d1268
 # ╠═5d1c1d39-2a61-54e6-ac6f-6aac8d3cea50
 # ╟─f113f2dc-2abe-57f9-80a8-b6d4dc943de4
 # ╟─a6ed07a5-b9d6-5f67-9eea-ae3637a9455e
 # ╠═07299d9e-2f2e-5481-9733-870892c9b5df
 # ╟─296c84f3-2d98-569c-a406-26b25c8e28a5
+# ╠═71cd4605-0535-4b52-84e6-aa8edfdce2db
 # ╠═9845d571-f763-5cf6-bdf3-839ee8f546f9
 # ╠═2cd136c1-1e39-5186-aff6-fa954acbd5b8
 # ╠═7ff2c7bf-135e-5035-82b0-b01bb63a5e97
 # ╟─8f70aba9-01da-5876-aadb-3ddff693acd0
 # ╟─8dc64906-9594-5af4-82d4-29c61c86eb37
+# ╠═01287bb9-1903-473e-b6c9-72040fde5ec2
 # ╠═e6074ba6-ceb4-50f8-ae33-f50a19ac8324
 # ╠═7574095e-6356-5385-8a2c-f22345b0862f
 # ╠═0886bc2f-a0f4-5c71-a594-a327a4f6fa36
@@ -1453,6 +1606,7 @@ end
 # ╠═150ec177-0fc0-58c3-b7c6-7e1d56215986
 # ╟─44a4948a-d361-52af-8de9-8e78cebcc9d5
 # ╟─ec89fffe-0d5e-57dd-9e33-c1f97c512417
+# ╠═ae404399-17ef-40e7-9903-cc577f4d3f1b
 # ╠═90ac4caf-8bb7-55d7-a8d0-051416a1b38d
 # ╠═6c045f71-bd3e-5801-9598-929ab449a9a7
 # ╟─3710906b-bb63-5466-9c2d-d20f51706155
@@ -1463,17 +1617,21 @@ end
 # ╠═451e2990-d602-5edf-a56a-74c5e6d531dd
 # ╟─2942e94e-7c1c-552b-a6f3-beb20085d698
 # ╟─7d7820c6-4edd-58c1-807b-d9ecc1b489e2
+# ╠═3fa872b3-35f9-49d9-9a32-f348ccc77543
 # ╠═4db92bdf-9638-5831-a665-9945e90264f3
 # ╠═7e9a8a76-a372-59bd-92de-d206cc0e1e7a
 # ╟─fb2c0d65-dd80-5c64-87cd-eb1f9d6577b4
+# ╠═54f023ff-d577-4dc9-9230-75278bb45505
 # ╠═17aa93c9-4dc2-5bcc-b932-f6ac086e768d
 # ╠═f9408dc8-99ee-56dd-abe7-a6d8ae93a5cf
 # ╟─15ffcb05-485c-562f-ac01-d191b6d58ec9
 # ╠═b7a30682-2caa-5540-8145-e6a7c98262a1
 # ╟─7d15c9c2-97fe-5663-8900-0d6853d741c0
+# ╠═041969a2-46b8-425d-96a7-3240d8f7fd50
 # ╠═c9ea0ccc-a957-582a-b52c-181e5e1c5080
 # ╠═01380254-fc1b-584e-b275-d6e17013b7b0
 # ╟─10f57140-5265-5810-9ae6-cf9db97d7865
+# ╠═2c48e25a-4a74-4943-bf6c-f45a49f836d4
 # ╠═d3d6ada3-3369-50de-ad0e-ef0e38b2301f
 # ╠═d0e14fdf-4bcc-511d-a99c-51e1bdd3145a
 # ╠═c757cb84-11c4-5765-aabf-68a3a089236f

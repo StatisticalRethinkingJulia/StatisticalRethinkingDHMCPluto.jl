@@ -116,7 +116,7 @@ end
 md"""
 ##### The DynamicHMC models
 
-All Stan models of this notebook are Gaussian regressions, so they use `Regression` from the support package (see the 05.1 notebook). `Regression(y, (aS = nw,), 5.0, 1.0)` is m6.0: outcome `y`, intercept `a ~ Normal(0, 5)`, slope `aS ~ Normal(0, 1)` on predictor `nw`, and `sigma ~ Exponential(1)`. The leg models m6.1 and m6.2 have priors that are not centred on zero, `a ~ normal(10, 100)` and `bL ~ normal(2, 10)`; for these the priors are given as distributions: `Regression(y, x, Normal(10, 100), Normal(2, 10))`.
+Each Stan model of the CmdStan notebook is directly followed by its DynamicHMC version, as in the 05.1 notebook. The priors of the leg models m6.1 and m6.2 are not centred on zero: `a ~ normal(10, 100)` and `bL ~ normal(2, 10)`.
 """
 
 # ╔═╡ 67a30598-8002-5b83-a868-ada2397e4058
@@ -145,10 +145,31 @@ model {
 ```
 """
 
+# ╔═╡ f5085936-b81f-4acd-bcfa-990b4acff0f5
+begin
+	struct M6_0
+		tw::Vector{Float64}
+		nw::Vector{Float64}
+	end
+
+	function (m::M6_0)(θ)
+		(; a, aS, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 5), a) + logpdf(Normal(0, 1), aS) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.tw)
+			lp += logpdf(Normal(a + aS * m.nw[i], sigma), m.tw[i])
+		end
+		lp
+	end
+
+	t6_0 = as((a = asℝ, aS = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 233971da-2a90-50de-b8b2-9ee47903bf0c
 begin
-	m6_0 = Regression(selected_df.tw_s, (aS = selected_df.nw_s,), 5.0, 1.0)
-	r6_0 = dhmc_sample(m6_0, transformation(m6_0); rng = Xoshiro(60))
+	m6_0 = M6_0(selected_df.tw_s, selected_df.nw_s)
+	r6_0 = dhmc_sample(m6_0, t6_0; rng = Xoshiro(60))
 	dhmc_summary(r6_0)
 end
 
@@ -276,10 +297,33 @@ model {
 ```
 """
 
+# ╔═╡ 1c4fe7ad-93b8-4847-8831-e47df2bafb09
+begin
+	struct M6_1
+		H::Vector{Float64}
+		LL::Vector{Float64}
+		LR::Vector{Float64}
+	end
+
+	function (m::M6_1)(θ)
+		(; a, bL, bR, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(10, 100), a) + logpdf(Normal(2, 10), bL) +
+			logpdf(Normal(2, 10), bR) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.H)
+			lp += logpdf(Normal(a + bL * m.LL[i] + bR * m.LR[i], sigma), m.H[i])
+		end
+		lp
+	end
+
+	t6_1 = as((a = asℝ, bL = asℝ, bR = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 563742ea-b424-52aa-ac06-1fa246340ae0
 begin
-	m6_1 = Regression(df2.height, (bL = df2.leg_left, bR = df2.leg_right), Normal(10, 100), Normal(2, 10))
-	r6_1 = dhmc_sample(m6_1, transformation(m6_1); rng = Xoshiro(61))
+	m6_1 = M6_1(df2.height, df2.leg_left, df2.leg_right)
+	r6_1 = dhmc_sample(m6_1, t6_1; rng = Xoshiro(61))
 	dhmc_summary(r6_1)
 end
 
@@ -364,10 +408,31 @@ model {
 ```
 """
 
+# ╔═╡ 8faf5eba-0fab-4365-a674-ca74864f8e7c
+begin
+	struct M6_2
+		H::Vector{Float64}
+		LL::Vector{Float64}
+	end
+
+	function (m::M6_2)(θ)
+		(; a, bL, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(10, 100), a) + logpdf(Normal(2, 10), bL) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.H)
+			lp += logpdf(Normal(a + bL * m.LL[i], sigma), m.H[i])
+		end
+		lp
+	end
+
+	t6_2 = as((a = asℝ, bL = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 64267e5d-80f0-5545-82a0-4fcaf293064b
 begin
-	m6_2 = Regression(df2.height, (bL = df2.leg_left,), Normal(10, 100), Normal(2, 10))
-	r6_2 = dhmc_sample(m6_2, transformation(m6_2); rng = Xoshiro(62))
+	m6_2 = M6_2(df2.height, df2.leg_left)
+	r6_2 = dhmc_sample(m6_2, t6_2; rng = Xoshiro(62))
 	dhmc_summary(r6_2)
 end
 
@@ -418,10 +483,31 @@ model {
 ```
 """
 
+# ╔═╡ 9e09033f-1724-4ad9-af71-b257ec74b9d4
+begin
+	struct M6_3
+		K::Vector{Float64}
+		F::Vector{Float64}
+	end
+
+	function (m::M6_3)(θ)
+		(; a, bF, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bF) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bF * m.F[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t6_3 = as((a = asℝ, bF = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 6c76ca5b-9969-5e3f-90e4-e9a82fecff26
 begin
-	m6_3 = Regression(df5.K, (bF = df5.F,), 0.2, 0.5)
-	r6_3 = dhmc_sample(m6_3, transformation(m6_3); rng = Xoshiro(63))
+	m6_3 = M6_3(df5.K, df5.F)
+	r6_3 = dhmc_sample(m6_3, t6_3; rng = Xoshiro(63))
 	dhmc_summary(r6_3)
 end
 
@@ -451,10 +537,31 @@ model {
 ```
 """
 
+# ╔═╡ c6700dbc-4cfe-4a6b-b885-61f35fcc4477
+begin
+	struct M6_4
+		K::Vector{Float64}
+		L::Vector{Float64}
+	end
+
+	function (m::M6_4)(θ)
+		(; a, bL, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bL) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bL * m.L[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t6_4 = as((a = asℝ, bL = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ ec9065d4-7b55-5bf8-ad8e-6d2e1683b022
 begin
-	m6_4 = Regression(df5.K, (bL = df5.L,), 0.2, 0.5)
-	r6_4 = dhmc_sample(m6_4, transformation(m6_4); rng = Xoshiro(64))
+	m6_4 = M6_4(df5.K, df5.L)
+	r6_4 = dhmc_sample(m6_4, t6_4; rng = Xoshiro(64))
 	dhmc_summary(r6_4)
 end
 
@@ -490,10 +597,33 @@ model {
 ```
 """
 
+# ╔═╡ 7e78a2ba-fea7-4e5b-957c-3037bda1b068
+begin
+	struct M6_5
+		K::Vector{Float64}
+		L::Vector{Float64}
+		F::Vector{Float64}
+	end
+
+	function (m::M6_5)(θ)
+		(; a, bL, bF, sigma) = θ
+		# Priors
+		lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bL) +
+			logpdf(Normal(0, 0.5), bF) + logpdf(Exponential(1), sigma)
+		# Likelihood
+		for i in eachindex(m.K)
+			lp += logpdf(Normal(a + bL * m.L[i] + bF * m.F[i], sigma), m.K[i])
+		end
+		lp
+	end
+
+	t6_5 = as((a = asℝ, bL = asℝ, bF = asℝ, sigma = asℝ₊))
+end;
+
 # ╔═╡ 876c687c-9d94-550e-9892-e76ab733156b
 begin
-	m6_5 = Regression(df5.K, (bL = df5.L, bF = df5.F), 0.2, 0.5)
-	r6_5 = dhmc_sample(m6_5, transformation(m6_5); rng = Xoshiro(65))
+	m6_5 = M6_5(df5.K, df5.L, df5.F)
+	r6_5 = dhmc_sample(m6_5, t6_5; rng = Xoshiro(65))
 	dhmc_summary(r6_5)
 end
 
@@ -767,6 +897,7 @@ end
 # ╠═5445acaf-ebb3-54bc-94b3-138b1678cde7
 # ╟─b3d84846-82ac-576c-a898-03e74c9b2d43
 # ╟─67a30598-8002-5b83-a868-ada2397e4058
+# ╠═f5085936-b81f-4acd-bcfa-990b4acff0f5
 # ╠═233971da-2a90-50de-b8b2-9ee47903bf0c
 # ╠═baed176a-2a0e-542b-b628-afc729017290
 # ╠═5094a5a9-7792-591a-abf7-940e99ff30e8
@@ -775,6 +906,7 @@ end
 # ╠═4fa82cc5-49ae-5854-98eb-b4b066959f79
 # ╟─275d9226-9c42-514c-a19d-3427b599142d
 # ╟─bf7eaf18-c9c0-584b-b8cc-a1a370cc28af
+# ╠═1c4fe7ad-93b8-4847-8831-e47df2bafb09
 # ╠═563742ea-b424-52aa-ac06-1fa246340ae0
 # ╟─a581d29c-abb1-5ac9-9d13-d799c722adb8
 # ╠═e002c211-b9b9-5933-ac14-11729a7d0d35
@@ -786,17 +918,21 @@ end
 # ╠═f82dabca-1ea4-5d4a-9a05-805da0871632
 # ╟─1888756a-d1f8-5c52-9227-5908ece011f4
 # ╟─d04e17fb-0624-5f20-a7a4-918b725a6c96
+# ╠═8faf5eba-0fab-4365-a674-ca74864f8e7c
 # ╠═64267e5d-80f0-5545-82a0-4fcaf293064b
 # ╟─2990d06e-fd67-54ee-8fd5-2a3c3615ecfd
 # ╟─e23e77ce-062f-5882-8278-bcdb4a16b769
 # ╠═063e3362-95fa-594c-9de2-2b7aeb21e076
 # ╟─ce813464-49e7-5fd6-95cb-80022ff8ed15
 # ╟─98333bed-5311-54da-a259-48a25f985e97
+# ╠═9e09033f-1724-4ad9-af71-b257ec74b9d4
 # ╠═6c76ca5b-9969-5e3f-90e4-e9a82fecff26
 # ╟─f3ac7781-7117-50c8-be89-152686938a13
+# ╠═c6700dbc-4cfe-4a6b-b885-61f35fcc4477
 # ╠═ec9065d4-7b55-5bf8-ad8e-6d2e1683b022
 # ╟─e06ad2e3-d5ed-5e05-ad62-7a81498df158
 # ╟─aaac9ae8-7d5c-5c30-bf73-cf838ccd016a
+# ╠═7e78a2ba-fea7-4e5b-957c-3037bda1b068
 # ╠═876c687c-9d94-550e-9892-e76ab733156b
 # ╠═7514ae75-d7c5-5789-90f2-784bcda93194
 # ╟─4abb4161-4b45-5c46-864d-b530de89ab7d

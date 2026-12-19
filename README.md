@@ -71,7 +71,7 @@ The "rethinking" data files the notebooks use are stored in [StatisticalRethinki
 * `notebooks/SR2/04.3-Gaussian model of height.jl`: m4.1 and m4.2, sampled with NUTS and fitted with the quadratic approximation (`dhmc_quap`).
 * `notebooks/SR2/04.4-Linear prediction.jl`: prior predictive simulation, m4.3 fitted with the quadratic approximation and NUTS, `link` and `simulate`.
 * `notebooks/SR2/04.5-Curves from lines.jl`: polynomial regressions (linear, m4.5, m4.6) and the cherry blossom splines (m4.7, m4.7alt).
-* `notebooks/SR2/05.1-Spurious associations.jl`: ten Gaussian regressions of the waffle divorce data, using `Regression` from the support package, and m5.3_A for the counterfactual plots.
+* `notebooks/SR2/05.1-Spurious associations.jl`: nine Gaussian regressions of the waffle divorce data, and m5.3_A for the counterfactual plots.
 * `notebooks/SR2/05.2-Masked relationships.jl`: the milk regressions m5.5 - m5.7, and m5.7_A for the counterfactual plots.
 * `notebooks/SR2/05.3-Categorical variables.jl`: index variables (m5.8, m5.9, m5.10).
 * `notebooks/SR2/06.1-Multicollinearity.jl`: selection distortion (m6.0), the leg models m6.1 and m6.2, and the multicollinear milk models m6.3 - m6.5.
