@@ -100,13 +100,7 @@ Any feedback is appreciated. Please open an issue if you have questions or sugge
 
 ## Testing
 
-`test/runtests.jl` runs every notebook, each in its own Julia process, and records one test per notebook:
-
-```
-$ julia --project=. test/runtests.jl
-```
-
-`SRP_NOTEBOOKS` (run only notebooks whose path contains this text; several texts can be separated by commas, e.g. `SR2/14,SR2/15`; no match is an error), `SRP_NTASKS` (notebooks run at once, default 4), `SRP_TIMEOUT` (seconds per notebook, default 2400) and `SRP_STAN` (`true`: also run the Stan comparisons, which needs CmdStan.jl in your default environment and a CmdStan installation) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. The tests of the DynamicHMC helpers are in StatisticalRethinkingDHMCPlutoSupport.jl.
+`test/runtests.jl` runs the notebooks and checks that every cell runs. How to use it, with examples of the `SRP_...` variables that select notebooks and control the run, is described in [Testing the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/testing/) in the StatisticalRethinking.jl documentation.
 
 ## Acknowledgements
 
