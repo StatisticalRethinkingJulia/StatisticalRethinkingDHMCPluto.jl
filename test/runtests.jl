@@ -20,7 +20,8 @@ using Test
 
 const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
-const LOG_DIR = mktempdir()
+# Kept after the run: the paths of failed logs are printed, and the workflow uploads them
+const LOG_DIR = mktempdir(; cleanup = false)
 
 const FILTERS = filter(!isempty, strip.(split(get(ENV, "SRP_NOTEBOOKS", ""), ",")))
 const NTASKS = parse(Int, get(ENV, "SRP_NTASKS", "4"))
