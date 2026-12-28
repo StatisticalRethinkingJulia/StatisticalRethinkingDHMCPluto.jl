@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -399,6 +399,17 @@ md"""
 Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ ffe3b661-0984-40e6-a1c9-5debacb583cd
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 3b1249d7-28af-4d05-bdb1-6c66c87f8936
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ f90d1f80-b6f6-5a0c-b169-9dd09b3c8445
 m2_1 = "
 data{
@@ -413,17 +424,6 @@ model {
     W ~ binomial(W + L, p);
 }
 ";
-
-# ╔═╡ ffe3b661-0984-40e6-a1c9-5debacb583cd
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 3b1249d7-28af-4d05-bdb1-6c66c87f8936
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 35d3386f-7648-52cf-8840-e87c6f3765eb
 if compare_stan

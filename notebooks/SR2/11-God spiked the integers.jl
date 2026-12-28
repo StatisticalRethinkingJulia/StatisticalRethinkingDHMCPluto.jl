@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -505,13 +505,6 @@ end
 # ╔═╡ 34e2bc5a-da89-586f-aded-ce2482ef85cb
 md" #### Julia code snippet 11.20"
 
-# ╔═╡ 5524c3fe-a788-5f86-925d-b18b967fc424
-begin
-	ll11_4 = pointwise_loglik(θ -> loglik_terms(m11_4, θ), r11_4)
-	ll11_5 = pointwise_loglik(θ -> loglik_terms(m11_5, θ), r11_5)
-	compare_models("m11.5" => ll11_5, "m11.4" => ll11_4; criterion = :PSIS)
-end
-
 # ╔═╡ b9afd894-7f97-5d6c-a308-f189450a8f2a
 md" R: PSIS is 530.3 for `m11.5` and 532.0 for `m11.4`."
 
@@ -613,12 +606,6 @@ end
 
 # ╔═╡ 4e675aea-37a9-5f2c-a1bf-f33f2d3c3954
 md" #### Julia code snippet 11.26"
-
-# ╔═╡ 7ead9ee8-a9d0-52ba-97d3-2b7f3734169b
-begin
-	ll11_6 = pointwise_loglik(θ -> loglik_terms(m11_6, θ), r11_6)
-	compare_models("m11.6" => ll11_6, "m11.4" => ll11_4; criterion = :PSIS)
-end
 
 # ╔═╡ 080eb243-c885-53f3-8953-af92a6f04de7
 md"
@@ -1037,24 +1024,11 @@ md" R (mean, sd): `a` 3.32, 0.09; 3.61, 0.07; `b` 0.38, 0.05; 0.19, 0.16."
 # ╔═╡ 98f8e799-9fbb-5c10-ac86-186760b320ad
 md" #### Julia code snippet 11.46"
 
-# ╔═╡ d1558b11-2908-55c4-b223-259e53fcd2ad
-begin
-	ll11_9 = pointwise_loglik(θ -> loglik_terms(m11_9, θ), r11_9)
-	ll11_10 = pointwise_loglik(θ -> loglik_terms(m11_10, θ), r11_10)
-	compare_models("m11.9" => ll11_9, "m11.10" => ll11_10; criterion = :PSIS)
-end
-
 # ╔═╡ baad4c2b-6e04-56fe-99f7-fcc75498cb76
 md" R: PSIS is 85.8 for `m11.10` and 141.3 for `m11.9`. With only 10 societies, one of them very influential (Hawaii), these values vary from run to run."
 
 # ╔═╡ bab33d29-7e77-558e-afa6-a4bf0017e9c0
 md" #### Julia code snippets 11.47 and 11.48"
-
-# ╔═╡ 9e285866-e762-5dc4-8cab-221884773e95
-begin
-	pk11_10 = psisloo(ll11_10)[3]
-	DataFrame(culture = kline.culture, k = round.(pk11_10; digits = 2))
-end
 
 # ╔═╡ 247a22de-2242-5faa-9ba1-9393270c6158
 post11_10 = posterior_df(r11_10);
@@ -1079,29 +1053,6 @@ function societies!(ax, xs, k; label = k .> 0)
 		text!(ax, xs[i], kline.total_tools[i]; text = kline.culture[i], fontsize = 12,
 			offset = (left ? -16 : 16, 0), align = (left ? :right : :left, :center))
 	end
-end
-
-# ╔═╡ 823e451d-c1e7-5099-a26b-c037bc89b276
-let
-	f = Figure(; size = default_figure_resolution)
-	top = partialsortperm(pk11_10, 1:4; rev = true)
-	label = [i in top for i in 1:nrow(kline)]
-
-	ax1 = Axis(f[1, 1]; title = "m11.10", xlabel = "log population (std)", ylabel = "total tools",
-		limits = (-1.5, 3, 0, 75))
-	Ps = range(-1.5, 3; length = 100)
-	ax2 = Axis(f[1, 2]; title = "m11.10", xlabel = "population", ylabel = "total tools",
-		limits = (-10_000, 310_000, 0, 75), xtickformat = "{:d}")
-	Ps2 = range(-5, 3; length = 100)
-	for (cid, linestyle) in [(1, :dash), (2, :solid)]
-		lambda(P) = exp.(post11_10[:, "a.$cid"] .+ post11_10[:, "b.$cid"] .* P')
-		color = cid == 1 ? :black : :darkblue
-		lambda_band!(ax1, Ps, lambda(Ps); color, linestyle)
-		lambda_band!(ax2, exp.(Ps2 .* log_pop_sd .+ log_pop_mean), lambda(Ps2); color, linestyle)
-	end
-	societies!(ax1, kline.P, pk11_10; label)
-	societies!(ax2, kline.population, pk11_10; label)
-	f
 end
 
 # ╔═╡ 710fae5e-c085-5e77-8c14-4785bc2f1f82
@@ -1161,6 +1112,55 @@ begin
 	m11_11 = M11_11(kline.total_tools, log.(kline.population), kline.contact_id)
 	t11_11 = as((a = as(Vector, 2), b = as(Vector, asℝ₊, 2), g = asℝ₊))
 end;
+
+# ╔═╡ 5524c3fe-a788-5f86-925d-b18b967fc424
+begin
+	ll11_4 = pointwise_loglik(θ -> loglik_terms(m11_4, θ), r11_4)
+	ll11_5 = pointwise_loglik(θ -> loglik_terms(m11_5, θ), r11_5)
+	compare_models("m11.5" => ll11_5, "m11.4" => ll11_4; criterion = :PSIS)
+end
+
+# ╔═╡ 7ead9ee8-a9d0-52ba-97d3-2b7f3734169b
+begin
+	ll11_6 = pointwise_loglik(θ -> loglik_terms(m11_6, θ), r11_6)
+	compare_models("m11.6" => ll11_6, "m11.4" => ll11_4; criterion = :PSIS)
+end
+
+# ╔═╡ d1558b11-2908-55c4-b223-259e53fcd2ad
+begin
+	ll11_9 = pointwise_loglik(θ -> loglik_terms(m11_9, θ), r11_9)
+	ll11_10 = pointwise_loglik(θ -> loglik_terms(m11_10, θ), r11_10)
+	compare_models("m11.9" => ll11_9, "m11.10" => ll11_10; criterion = :PSIS)
+end
+
+# ╔═╡ 9e285866-e762-5dc4-8cab-221884773e95
+begin
+	pk11_10 = psisloo(ll11_10)[3]
+	DataFrame(culture = kline.culture, k = round.(pk11_10; digits = 2))
+end
+
+# ╔═╡ 823e451d-c1e7-5099-a26b-c037bc89b276
+let
+	f = Figure(; size = default_figure_resolution)
+	top = partialsortperm(pk11_10, 1:4; rev = true)
+	label = [i in top for i in 1:nrow(kline)]
+
+	ax1 = Axis(f[1, 1]; title = "m11.10", xlabel = "log population (std)", ylabel = "total tools",
+		limits = (-1.5, 3, 0, 75))
+	Ps = range(-1.5, 3; length = 100)
+	ax2 = Axis(f[1, 2]; title = "m11.10", xlabel = "population", ylabel = "total tools",
+		limits = (-10_000, 310_000, 0, 75), xtickformat = "{:d}")
+	Ps2 = range(-5, 3; length = 100)
+	for (cid, linestyle) in [(1, :dash), (2, :solid)]
+		lambda(P) = exp.(post11_10[:, "a.$cid"] .+ post11_10[:, "b.$cid"] .* P')
+		color = cid == 1 ? :black : :darkblue
+		lambda_band!(ax1, Ps, lambda(Ps); color, linestyle)
+		lambda_band!(ax2, exp.(Ps2 .* log_pop_sd .+ log_pop_mean), lambda(Ps2); color, linestyle)
+	end
+	societies!(ax1, kline.P, pk11_10; label)
+	societies!(ax2, kline.population, pk11_10; label)
+	f
+end
 
 # ╔═╡ 6ca36efc-c372-5078-831f-21dcb92a1f37
 r11_11 = dhmc_sample(m11_11, t11_11; rng = Xoshiro(1111));
@@ -1580,6 +1580,17 @@ md"""
 The Stan models of the CmdStan notebook against the DynamicHMC results. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 3d3812bf-7268-4d8b-8e19-8f990d4adb90
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ a1a5f1a6-bf0c-4e3a-a8e3-865cf1894668
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ a5e17498-73eb-5f1d-8fb1-5b328f723070
 stan11_1 = "
 data {
@@ -1905,17 +1916,6 @@ model {
 
 # ╔═╡ b0a3188d-79fb-5a1d-b129-9e0dbe096af5
 md" The models sampled with NUTS: `(name, Stan program, data, DynamicHMC draws, extra arguments for Stan)`."
-
-# ╔═╡ 3d3812bf-7268-4d8b-8e19-8f990d4adb90
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ a1a5f1a6-bf0c-4e3a-a8e3-865cf1894668
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ dbea0fcf-c0d0-5701-8736-43670c42cbc8
 if compare_stan

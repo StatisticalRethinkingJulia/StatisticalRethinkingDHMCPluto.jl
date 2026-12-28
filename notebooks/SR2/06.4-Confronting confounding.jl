@@ -1,29 +1,8 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ f0496e00-0efe-5987-a3e9-ea0615d35473
-md" ## 6.4 Confronting confounding (DynamicHMC)."
-
-# ╔═╡ 408dba44-8b33-5302-b792-8324ca73eb62
-md" ### Shutting the backdoor."
-
-# ╔═╡ 7da91a1b-f5b7-5cd6-a1cf-e0ab7991cc8b
-md" ##### Set page layout for notebook."
-
-# ╔═╡ 755ac0b0-1c56-55c9-b585-b6e303b9303d
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(5px, 3%);
-    	padding-right: max(5px, 38%);
-	}
-</style>
-"""
 
 # ╔═╡ 194366ba-8c6c-51b0-9f9d-9738257dce8f
 using Pkg
@@ -48,6 +27,27 @@ begin
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
 	using StatisticalRethinkingDHMCPlutoSupport
 end
+
+# ╔═╡ f0496e00-0efe-5987-a3e9-ea0615d35473
+md" ## 6.4 Confronting confounding (DynamicHMC)."
+
+# ╔═╡ 408dba44-8b33-5302-b792-8324ca73eb62
+md" ### Shutting the backdoor."
+
+# ╔═╡ 7da91a1b-f5b7-5cd6-a1cf-e0ab7991cc8b
+md" ##### Set page layout for notebook."
+
+# ╔═╡ 755ac0b0-1c56-55c9-b585-b6e303b9303d
+html"""
+<style>
+	main {
+		margin: 0 auto;
+		max-width: 3500px;
+    	padding-left: max(5px, 3%);
+    	padding-right: max(5px, 38%);
+	}
+</style>
+"""
 
 # ╔═╡ 2e817550-5e10-50b9-88e1-568c2648e26b
 begin
@@ -579,6 +579,17 @@ md"""
 The Stan models of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ cd8f357a-d964-4c05-a10d-df6604035c8d
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 7976a4db-4c98-457f-9547-aab42bf8309b
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 2cd8eeaf-904e-5ebf-9393-cb46f815081a
 stan6_13 = "
 data {
@@ -709,17 +720,6 @@ model {
 	D ~ normal(mu, sigma);
 }
 ";
-
-# ╔═╡ cd8f357a-d964-4c05-a10d-df6604035c8d
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 7976a4db-4c98-457f-9547-aab42bf8309b
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 958626a0-f8f2-52d6-a7af-2b1e5b07c14c
 if compare_stan

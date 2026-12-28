@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -388,6 +388,17 @@ md"""
 The polynomial models and the splines of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 6728f0d0-b520-4d2e-ae08-b6c245b3ce35
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ ab565fa9-d93b-45b5-ac4e-c406ed41b939
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 2782cf85-2cba-55d6-9d35-cf5ac50e3d3d
 stan4_5 = "
 data{
@@ -416,17 +427,6 @@ model{
     height ~ normal( mu , sigma );
 }
 ";
-
-# ╔═╡ 6728f0d0-b520-4d2e-ae08-b6c245b3ce35
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ ab565fa9-d93b-45b5-ac4e-c406ed41b939
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 5f4cec08-1a1c-5dc9-b134-c9ced5c7b7d1
 if compare_stan

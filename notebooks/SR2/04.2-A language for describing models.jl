@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -247,6 +247,17 @@ md"""
 The Stan program above, run as in StatisticalRethinkingCmdStanPluto. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 60aafe2e-2415-4636-89c4-68b2f8b2ea37
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ eb8be5aa-0338-4a74-a49a-f78791627c27
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 48590369-04b0-5128-a51c-d6c0e26df084
 stan1_1 = "
 // Inferring a rate
@@ -264,17 +275,6 @@ model {
   // Observed Counts
   k ~ binomial(n, theta);
 }";
-
-# ╔═╡ 60aafe2e-2415-4636-89c4-68b2f8b2ea37
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ eb8be5aa-0338-4a74-a49a-f78791627c27
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 37d2f881-f5ad-53ba-b38c-ac549c5a2594
 if compare_stan

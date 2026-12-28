@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -1867,6 +1867,17 @@ md"""
 The Stan models of the CmdStan notebook against the DynamicHMC draws. Needs a CmdStan installation (see the README). m14.4x and m14.6x are m14.4 and m14.6 with the data of snippet 14.28. The diagonals of the correlation matrices are always 1, so their `z` is `NaN`.
 """
 
+# ╔═╡ 23b6fcdf-9dc4-4c10-8c5e-fb37c08ef02b
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 069dfe6f-a236-49ae-9911-22b16f37a1a1
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 1cae5836-d9ab-51bb-ad77-3970f35607ea
 stan14_1 = "
 data {
@@ -2236,17 +2247,6 @@ model {
 	B ~ multi_normal(a + bM * M + bG * G, cov_GPL1(Dmat, etasq, rhosq, 0.01));
 }
 ";
-
-# ╔═╡ 23b6fcdf-9dc4-4c10-8c5e-fb37c08ef02b
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 069dfe6f-a236-49ae-9911-22b16f37a1a1
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ b3497fa6-ee2c-578a-9736-aff068d60c1f
 if compare_stan

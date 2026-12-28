@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -1085,6 +1085,17 @@ md"""
 The Stan models of the CmdStan notebook against the DynamicHMC draws. Needs a CmdStan installation (see the README). m12.3 and m12.3_alt are both compared with the draws of the DynamicHMC model `m12_3`.
 """
 
+# ╔═╡ 1493ae72-853c-4dbd-80cf-d6c0e525e561
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 2e7b01c4-5900-48df-a91d-884c0bc6f005
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 08bed4c2-aee1-57b4-83a4-aa4a04159749
 stan12_1 = "
 data {
@@ -1317,17 +1328,6 @@ model {
 		target += n[i] * ordered_logistic_lpmf(R[i] | mu[i], cutpoints);
 }
 ";
-
-# ╔═╡ 1493ae72-853c-4dbd-80cf-d6c0e525e561
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 2e7b01c4-5900-48df-a91d-884c0bc6f005
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 292a5347-7ff9-526e-b361-01aa74158674
 if compare_stan

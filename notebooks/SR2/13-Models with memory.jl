@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -185,13 +185,6 @@ md" R (mean, sd): `a_bar` 1.36, 0.26; `sigma` 1.63, 0.22."
 
 # ╔═╡ 3fb9614c-35e3-546d-8b1d-a4e3030e979c
 md" #### Julia code snippet 13.4"
-
-# ╔═╡ bf09c0b4-150b-5027-b62b-8a9a5207e213
-begin
-	ll13_1 = pointwise_loglik(θ -> loglik_terms(m13_1, θ), r13_1)
-	ll13_2 = pointwise_loglik(θ -> loglik_terms(m13_2, θ), r13_2)
-	compare_models("m13.1" => ll13_1, "m13.2" => ll13_2; criterion = :WAIC)
-end
 
 # ╔═╡ 1eec6edd-2328-5dd8-818b-5e7e31a3b101
 md" R: WAIC is 201.3 for `m13.2` and 214.0 for `m13.1` (pWAIC 21.4 and 25.2)."
@@ -611,6 +604,13 @@ begin
 	m13_5 = M13_5(data13_4.pulled_left, data13_4.actor, data13_4.treatment)
 	t13_5 = as((b = as(Vector, 4), a = as(Vector, 7), a_bar = asℝ, sigma_a = asℝ₊))
 end;
+
+# ╔═╡ bf09c0b4-150b-5027-b62b-8a9a5207e213
+begin
+	ll13_1 = pointwise_loglik(θ -> loglik_terms(m13_1, θ), r13_1)
+	ll13_2 = pointwise_loglik(θ -> loglik_terms(m13_2, θ), r13_2)
+	compare_models("m13.1" => ll13_1, "m13.2" => ll13_2; criterion = :WAIC)
+end
 
 # ╔═╡ cc19bc44-8420-5b4d-b967-b869c1611153
 r13_5 = dhmc_sample(m13_5, t13_5; rng = Xoshiro(135));
@@ -1050,6 +1050,17 @@ md"""
 The Stan models of the CmdStan notebook against the DynamicHMC draws. Needs a CmdStan installation (see the README). m13.4b is m13.4 sampled with `delta = 0.99` (DynamicHMC: `δ = 0.99`).
 """
 
+# ╔═╡ fb229699-eeb0-4928-8efb-a8743e42b5dd
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 3d32a23f-47f2-461c-83bb-2af6327c2e63
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ cec75f78-669f-56b2-b052-672de07b498d
 stan13_1 = "
 data {
@@ -1268,17 +1279,6 @@ model {
 	pulled_left ~ bernoulli_logit(a[actor] + g[block_id] + b[treatment]);
 }
 ";
-
-# ╔═╡ fb229699-eeb0-4928-8efb-a8743e42b5dd
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 3d32a23f-47f2-461c-83bb-2af6327c2e63
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 49281fad-62df-533a-9beb-5d6f4f455f90
 if compare_stan

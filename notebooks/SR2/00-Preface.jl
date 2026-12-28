@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -250,6 +250,17 @@ md"""
 Stan's NUTS on `stan0_0`. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 3a392134-7fff-4d6e-9632-f7ec23f02c9f
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 61a923c9-1996-4bc6-a0d1-15e4a85d8b46
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ f4b6ba60-ac46-5856-8565-a11369b4f79e
 stan0_0 = "
 data {
@@ -273,17 +284,6 @@ model {
 	// LogLikelihood
 	dist ~ normal(mu, sigma);
 }";
-
-# ╔═╡ 3a392134-7fff-4d6e-9632-f7ec23f02c9f
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 61a923c9-1996-4bc6-a0d1-15e4a85d8b46
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 1616ae71-c3cb-56c5-977b-99ec06bd7f6e
 if compare_stan
