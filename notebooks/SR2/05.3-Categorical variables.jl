@@ -167,22 +167,6 @@ end
 # ╔═╡ b2ef3e76-1efd-5d3a-943f-5d250bf1395a
 milk[:, [:clade_id, :kcal_per_g]]
 
-# ╔═╡ b01c0b8f-393a-5bbc-a2ea-e563a9c1df38
-md" #### Many categories."
-
-# ╔═╡ 3d23d057-d996-5883-85b4-662e8263d577
-begin
-	milk = CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';')
-	# As R's `as.integer(d$clade)`: clades numbered in alphabetical order
-	clades = sort(unique(milk.clade))
-	milk[!, :clade_id] = Int.(indexin(milk.clade, clades))
-	scale_df_cols!(milk, [:kcal_per_g])
-	milk
-end
-
-# ╔═╡ 04a0716a-1711-5de4-80fe-a45af46c5879
-milk[:, [:clade_id, :kcal_per_g]]
-
 # ╔═╡ d9fda400-8671-5b08-a1be-7889285ea607
 md"""
 The Stan model m5.9 of the CmdStan notebook, with one intercept per clade:
@@ -481,9 +465,6 @@ end
 # ╟─356795df-dce2-504d-9717-e3f521649b41
 # ╠═73530d3e-edbf-56e9-b0a9-887adc5de04d
 # ╠═b2ef3e76-1efd-5d3a-943f-5d250bf1395a
-# ╟─b01c0b8f-393a-5bbc-a2ea-e563a9c1df38
-# ╠═3d23d057-d996-5883-85b4-662e8263d577
-# ╠═04a0716a-1711-5de4-80fe-a45af46c5879
 # ╟─d9fda400-8671-5b08-a1be-7889285ea607
 # ╠═08c9fac3-4e70-5dd5-9d26-67bf89c9322d
 # ╠═2a969b75-ebdb-5208-b735-600fa417cf0a

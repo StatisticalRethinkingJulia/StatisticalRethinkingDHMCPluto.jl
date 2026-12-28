@@ -870,7 +870,7 @@ model {
 
 # ╔═╡ eff6adac-cd66-5aca-8711-556132f79837
 begin
-	function (m::M13_4)(θ, ::Val{:noncentered})
+	function logp13_4nc(m::M13_4, θ)
 		(; b, z, x, a_bar, sigma_a, sigma_g) = θ
 		a = a_bar .+ z .* sigma_a				# actor intercepts
 		g = x .* sigma_g						# block intercepts
@@ -883,8 +883,8 @@ begin
 		lp
 	end
 
-	# The same data as m13_4; `Val(:noncentered)` selects the non-centered log density
-	m13_4nc = θ -> m13_4(θ, Val(:noncentered))
+	# The same data as m13_4; `logp13_4nc` is the non-centered log density
+	m13_4nc = θ -> logp13_4nc(m13_4, θ)
 	t13_4nc = as((b = as(Vector, 4), z = as(Vector, 7), x = as(Vector, 6), a_bar = asℝ,
 		sigma_a = asℝ₊, sigma_g = asℝ₊))
 end;

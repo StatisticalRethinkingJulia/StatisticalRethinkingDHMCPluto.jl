@@ -985,7 +985,7 @@ model {
 
 # ╔═╡ 6bee85e9-09a6-5e3d-82ec-d3ee9e4d3a42
 begin
-	function (m::M15_5)(θ, ::Val{:correlated})
+	function logp15_7(m::M15_5, θ)
 		(; a, muB, muM, bB, bM, sigma, L_Rho_BM, Sigma_BM, B_impute) = θ
 		B = B_merge(m, B_impute)
 		L = Diagonal(Sigma_BM) * L_Rho_BM'
@@ -1005,7 +1005,7 @@ end;
 
 # ╔═╡ 680d07c5-f2bf-5dd3-b6ad-695e0bde5ca5
 begin
-	r15_7 = dhmc_sample(θ -> m15_5(θ, Val(:correlated)), t15_7; rng = Xoshiro(157))
+	r15_7 = dhmc_sample(θ -> logp15_7(m15_5, θ), t15_7; rng = Xoshiro(157))
 	post15_7 = posterior_df(r15_7)
 	add_corr!(post15_7, "L_Rho_BM", "Rho_BM")
 end;

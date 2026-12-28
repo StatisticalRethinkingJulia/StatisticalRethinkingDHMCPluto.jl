@@ -121,12 +121,6 @@ md"""
 **The data.** Variables known (chosen or observed) are the data; as explained in section 2.3 of the book (*'Components of the model'*), variables can be observable or unobservable. Here these are the number of tosses in each experiment, `n`, and the number of times the globe landed on water in each experiment, `k`. Stan also needs the number of experiments, `N`; in Julia that is `length(k)`.
 """
 
-# ╔═╡ 871d28cc-3533-5739-ae36-af5b1fcd1e49
-struct M1_1
-	n::Int                # Number of tosses in each experiment
-	k::Vector{Int}        # Number of times the globe lands on water
-end
-
 # ╔═╡ d69a4e4e-f6a1-5b87-82ce-1866132b7adf
 md"""
 **The model.** In this golem, theta, the fraction of water on the globe surface, is assumed to generate the probability a toss lands on `W`. Theta cannot be observed and is the parameter of interest.
@@ -135,15 +129,22 @@ The model is a method that makes the struct callable. It receives the parameters
 """
 
 # ╔═╡ 2bb828bb-205b-50c8-b41c-895baa53198d
-function (m::M1_1)(θ)
-	(; theta) = θ
-	# Prior distribution for θ: theta ~ uniform(0, 1)
-	lp = logpdf(Uniform(0, 1), theta)
-	# Observed counts: k ~ binomial(n, theta)
-	for k in m.k
-		lp += logpdf(Binomial(m.n, theta; check_args = false), k)
+begin
+	struct M1_1
+		n::Int                # Number of tosses in each experiment
+		k::Vector{Int}        # Number of times the globe lands on water
 	end
-	lp
+
+	function (m::M1_1)(θ)
+		(; theta) = θ
+		# Prior distribution for θ: theta ~ uniform(0, 1)
+		lp = logpdf(Uniform(0, 1), theta)
+		# Observed counts: k ~ binomial(n, theta)
+		for k in m.k
+			lp += logpdf(Binomial(m.n, theta; check_args = false), k)
+		end
+		lp
+	end
 end
 
 # ╔═╡ c862cd8e-adc1-592e-9823-1f342c270127
@@ -311,7 +312,6 @@ end
 # ╟─78560283-47fb-50b9-a385-5c59003f7d50
 # ╟─82b6b2f8-bc15-5470-a86e-934ae7ef3d5c
 # ╟─cdda2c97-82db-5bb8-8371-7171fa6dd38c
-# ╠═871d28cc-3533-5739-ae36-af5b1fcd1e49
 # ╟─d69a4e4e-f6a1-5b87-82ce-1866132b7adf
 # ╠═2bb828bb-205b-50c8-b41c-895baa53198d
 # ╟─c862cd8e-adc1-592e-9823-1f342c270127
