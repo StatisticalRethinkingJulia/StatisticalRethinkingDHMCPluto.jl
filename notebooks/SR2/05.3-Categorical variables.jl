@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -167,22 +167,6 @@ end
 # ╔═╡ b2ef3e76-1efd-5d3a-943f-5d250bf1395a
 milk[:, [:clade_id, :kcal_per_g]]
 
-# ╔═╡ b01c0b8f-393a-5bbc-a2ea-e563a9c1df38
-md" #### Many categories."
-
-# ╔═╡ 3d23d057-d996-5883-85b4-662e8263d577
-begin
-	milk = CSV.read(sr_datadir("milk.csv"), DataFrame; delim=';')
-	# As R's `as.integer(d$clade)`: clades numbered in alphabetical order
-	clades = sort(unique(milk.clade))
-	milk[!, :clade_id] = Int.(indexin(milk.clade, clades))
-	scale_df_cols!(milk, [:kcal_per_g])
-	milk
-end
-
-# ╔═╡ 04a0716a-1711-5de4-80fe-a45af46c5879
-milk[:, [:clade_id, :kcal_per_g]]
-
 # ╔═╡ d9fda400-8671-5b08-a1be-7889285ea607
 md"""
 The Stan model m5.9 of the CmdStan notebook, with one intercept per clade:
@@ -338,6 +322,17 @@ md"""
 The Stan models of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 5a3f0e8e-5fd1-4036-a3c7-61699354f9ff
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ f2602a70-37bf-448f-b499-23eba056a081
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ d217263b-abfc-579e-827f-598bc33628f6
 stan5_8 = "
 data{
@@ -407,17 +402,6 @@ model {
 }
 ";
 
-# ╔═╡ 5a3f0e8e-5fd1-4036-a3c7-61699354f9ff
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ f2602a70-37bf-448f-b499-23eba056a081
-if compare_stan
-	using CmdStan
-end
-
 # ╔═╡ 413baebd-569c-585c-ab42-09ca2b557cbb
 if compare_stan
 	stan_models = [
@@ -481,9 +465,6 @@ end
 # ╟─356795df-dce2-504d-9717-e3f521649b41
 # ╠═73530d3e-edbf-56e9-b0a9-887adc5de04d
 # ╠═b2ef3e76-1efd-5d3a-943f-5d250bf1395a
-# ╟─b01c0b8f-393a-5bbc-a2ea-e563a9c1df38
-# ╠═3d23d057-d996-5883-85b4-662e8263d577
-# ╠═04a0716a-1711-5de4-80fe-a45af46c5879
 # ╟─d9fda400-8671-5b08-a1be-7889285ea607
 # ╠═08c9fac3-4e70-5dd5-9d26-67bf89c9322d
 # ╠═2a969b75-ebdb-5208-b735-600fa417cf0a

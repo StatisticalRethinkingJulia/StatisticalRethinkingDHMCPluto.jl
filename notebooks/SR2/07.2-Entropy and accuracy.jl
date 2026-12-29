@@ -1,14 +1,8 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ 0f67158b-ffbe-5a9b-b1a5-d368b40efddc
-md" ## 7.2 - Entropy and accuracy (DynamicHMC)."
-
-# ╔═╡ 367d9625-6693-51f8-8c65-61eb050f9aa5
-md" ##### Set page layout for notebook."
 
 # ╔═╡ 7508d388-5922-5126-bf16-cdbcac89ef29
 using Pkg
@@ -24,6 +18,12 @@ begin
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
 	using StatisticalRethinkingDHMCPlutoSupport
 end
+
+# ╔═╡ 0f67158b-ffbe-5a9b-b1a5-d368b40efddc
+md" ## 7.2 - Entropy and accuracy (DynamicHMC)."
+
+# ╔═╡ 367d9625-6693-51f8-8c65-61eb050f9aa5
+md" ##### Set page layout for notebook."
 
 # ╔═╡ 766edd80-d2c5-528b-8415-39edd28bd652
 notebook_layout()
@@ -569,6 +569,17 @@ md"""
 m7.9 sampled with Stan against the DynamicHMC draws, and the lppd of m7.1 - m7.6 from CmdStan.jl's `quap` against `dhmc_quap`. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ cf33fcec-ce80-4c53-ad1c-f6b4459f6e3a
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ df136cee-ffc1-4ba4-ae77-d938e8b65a0e
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ fd45974f-e490-52f5-9330-5b74b2b047fe
 stan7_2 = "
 data {
@@ -665,17 +676,6 @@ generated quantities {
 		log_lik[i] = normal_lpdf(y[i] | mu[i], sigma);
 }
 ";
-
-# ╔═╡ cf33fcec-ce80-4c53-ad1c-f6b4459f6e3a
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ df136cee-ffc1-4ba4-ae77-d938e8b65a0e
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 85eda341-a759-573f-891f-5f7bc507315d
 if compare_stan

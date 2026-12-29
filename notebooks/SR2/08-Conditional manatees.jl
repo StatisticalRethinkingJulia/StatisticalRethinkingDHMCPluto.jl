@@ -1,14 +1,8 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ 1dc9b966-9a23-54a8-a689-0b4fc347f36d
-md" ## 8 - Conditional manatees (DynamicHMC)."
-
-# ╔═╡ 0d03e04e-3f93-503b-8d62-197703aab717
-md" ##### Set page layout for notebook."
 
 # ╔═╡ 2a7276e4-a213-5451-ab85-70546474ad99
 using Pkg
@@ -24,6 +18,12 @@ begin
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
 	using StatisticalRethinkingDHMCPlutoSupport
 end
+
+# ╔═╡ 1dc9b966-9a23-54a8-a689-0b4fc347f36d
+md" ## 8 - Conditional manatees (DynamicHMC)."
+
+# ╔═╡ 0d03e04e-3f93-503b-8d62-197703aab717
+md" ##### Set page layout for notebook."
 
 # ╔═╡ d0a365ef-b50e-5e19-8a20-43edba06971c
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 30%)")
@@ -276,14 +276,6 @@ q8_2 = dhmc_quap(m8_2, t8_2; init = (a = [1.0, 1.0], b = 0.0, sigma = 0.2))
 # ╔═╡ e8abb93f-531c-55b0-9b8e-5dbc19f4a3b7
 md" #### Julia code snippet 8.9"
 
-# ╔═╡ a303a531-fae0-5ea9-87a7-4033537f58b0
-begin
-	# Pointwise log likelihoods (draws × observations) for 4000 draws of each quadratic approximation
-	ll8_1 = pointwise_loglik(θ -> loglik_terms(m8_1, θ), q8_1; rng = Xoshiro(81))
-	ll8_2 = pointwise_loglik(θ -> loglik_terms(m8_2, θ), q8_2; rng = Xoshiro(82))
-	compare_models("m8.1" => ll8_1, "m8.2" => ll8_2)
-end
-
 # ╔═╡ df9af35d-ca38-532b-baa4-e985edd2d2d5
 md" R: WAIC is -252.3 for `m8.2` and -188.8 for `m8.1`, a difference of 63.5 (standard error 15.1)."
 
@@ -401,6 +393,14 @@ begin
 	t8_3 = as((a = as(Vector, 2), b = as(Vector, 2), sigma = asℝ₊))
 	m8_3 = M8_3(dd.log_gdp_s, dd.rugged_s, r̄, dd.cid)
 end;
+
+# ╔═╡ a303a531-fae0-5ea9-87a7-4033537f58b0
+begin
+	# Pointwise log likelihoods (draws × observations) for 4000 draws of each quadratic approximation
+	ll8_1 = pointwise_loglik(θ -> loglik_terms(m8_1, θ), q8_1; rng = Xoshiro(81))
+	ll8_2 = pointwise_loglik(θ -> loglik_terms(m8_2, θ), q8_2; rng = Xoshiro(82))
+	compare_models("m8.1" => ll8_1, "m8.2" => ll8_2)
+end
 
 # ╔═╡ 9662d7ba-5625-54ed-8b27-5f0ba4293ccb
 q8_3 = dhmc_quap(m8_3, t8_3; init = (a = [1.0, 1.0], b = [0.0, 0.0], sigma = 0.2))
@@ -780,6 +780,17 @@ md"""
 The models above are fitted with the quadratic approximation, as in the book. Here each DynamicHMC model is also sampled with NUTS and compared with Stan's NUTS draws, and the `dhmc_quap` modes with those of CmdStan.jl's `quap`. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ dab5174d-206b-4862-9214-1b9f862e1e0e
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ a545bbbe-e838-43dd-bc20-46ff8fb0c3d2
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 4ba88240-4651-5efb-86dc-94aa97c4188c
 stan8_1 = "
 data {
@@ -926,17 +937,6 @@ model {
 	blooms ~ normal(mu, sigma);
 }
 ";
-
-# ╔═╡ dab5174d-206b-4862-9214-1b9f862e1e0e
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ a545bbbe-e838-43dd-bc20-46ff8fb0c3d2
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 98b55f62-bf24-5acf-a36b-e98a9af14830
 if compare_stan

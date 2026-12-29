@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -9,24 +9,6 @@ using Pkg
 
 # ╔═╡ e6a57312-f97e-54f6-82e1-7c3e4495aea5
 Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
-
-# ╔═╡ 2efe6bf9-460c-506e-81f0-eb968a98e4e6
-md" ## 7.1 - The problem with parameters (DynamicHMC)."
-
-# ╔═╡ 249565bc-2435-543a-a057-1bc821a6ca20
-md" ##### Set page layout for notebook."
-
-# ╔═╡ 72f841e3-3ce1-5840-a198-eaf6876f66e1
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(10px, 5%);
-    	padding-right: max(5px, 20%);
-	}
-</style>
-"""
 
 # ╔═╡ 8f76b858-c0ae-5f2c-8798-d14e1a6718d1
 begin
@@ -47,6 +29,24 @@ begin
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
 	using StatisticalRethinkingDHMCPlutoSupport
 end
+
+# ╔═╡ 2efe6bf9-460c-506e-81f0-eb968a98e4e6
+md" ## 7.1 - The problem with parameters (DynamicHMC)."
+
+# ╔═╡ 249565bc-2435-543a-a057-1bc821a6ca20
+md" ##### Set page layout for notebook."
+
+# ╔═╡ 72f841e3-3ce1-5840-a198-eaf6876f66e1
+html"""
+<style>
+	main {
+		margin: 0 auto;
+		max-width: 3500px;
+    	padding-left: max(10px, 5%);
+    	padding-right: max(5px, 20%);
+	}
+</style>
+"""
 
 # ╔═╡ 743a8348-2bdc-54eb-ba6f-5c53c029b9e4
 md" #### Julia code snippet 7.01"
@@ -332,6 +332,17 @@ md"""
 m7.1 sampled with Stan against the DynamicHMC draws, and the quadratic approximations of m7.1 - m7.6 against CmdStan.jl's `quap`. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ d6d9d460-69f7-430a-a13d-01b5527cbc9a
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 97658e46-ecd7-43af-83ca-a47b302bf891
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ dd355838-bf5c-5a24-a23f-eb360939eeb2
 stan7_1 = "
 data {
@@ -385,17 +396,6 @@ model {
   brain ~ normal(mu , K == 6 ? 0.001 : exp(log_sigma));   // Likelihood
 }
 ";
-
-# ╔═╡ d6d9d460-69f7-430a-a13d-01b5527cbc9a
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 97658e46-ecd7-43af-83ca-a47b302bf891
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ d17c9e4b-98fc-55cf-834a-f826a8eeccd6
 if compare_stan

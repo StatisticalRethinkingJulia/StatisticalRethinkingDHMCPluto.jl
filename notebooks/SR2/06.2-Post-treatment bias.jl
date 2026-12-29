@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -376,6 +376,17 @@ md"""
 The Stan models of the CmdStan notebook, sampled with Stan, against the DynamicHMC draws. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 416b4262-0dc6-4995-a277-dbc2e6458a10
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 040c666c-5cf9-4ee0-8609-ac0bfdf6d441
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 60353cf9-19be-512a-8a72-0ce873b8cfc8
 stan6_6 = "
 data {
@@ -452,17 +463,6 @@ model {
   h1 ~ normal(mu, sigma);
 }
 ";
-
-# ╔═╡ 416b4262-0dc6-4995-a277-dbc2e6458a10
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 040c666c-5cf9-4ee0-8609-ac0bfdf6d441
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ b318475a-ed42-5fe9-bd51-b327950cd9c3
 if compare_stan

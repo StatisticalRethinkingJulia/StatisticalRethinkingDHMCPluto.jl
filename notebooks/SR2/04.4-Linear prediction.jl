@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -569,6 +569,17 @@ md"""
 The quadratic approximation and the NUTS draws of m4.3 against Stan's. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 14564017-5cda-4329-be9f-b3d2db762f65
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 2c251c8d-2d00-40cc-bc05-312c4ca43fee
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 95090d54-aca5-5256-bff8-f780d493a6a0
 stan4_3 = "
 data {
@@ -589,17 +600,6 @@ model {
     height ~ normal(a + b * (weight - xbar), sigma);
 }
 ";
-
-# ╔═╡ 14564017-5cda-4329-be9f-b3d2db762f65
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 2c251c8d-2d00-40cc-bc05-312c4ca43fee
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 8f1daceb-f462-5721-adeb-d55840124c91
 if compare_stan

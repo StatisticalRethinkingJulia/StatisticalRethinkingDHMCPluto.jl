@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -549,7 +549,7 @@ generated quantities {
 
 # ╔═╡ 22f66142-a597-5fca-a7cd-bf89d5065d8b
 begin
-	function (m::M14_2)(θ, ::Val{:noncentered})
+	function logp14_3(m::M14_2, θ)
 		(; g, z_actor, L_Rho_actor, sigma_actor, z_block, L_Rho_block, sigma_block) = θ
 		alpha = (Diagonal(sigma_actor) * L_Rho_actor' * z_actor)'
 		beta = (Diagonal(sigma_block) * L_Rho_block' * z_block)'
@@ -564,8 +564,8 @@ begin
 		lp
 	end
 
-	# The same data as m14_2; `Val(:noncentered)` selects the non-centered log density
-	m14_3 = θ -> m14_2(θ, Val(:noncentered))
+	# The same data as m14_2; `logp14_3` is the non-centered log density
+	m14_3 = θ -> logp14_3(m14_2, θ)
 	t14_3 = as((g = as(Vector, 4), z_actor = as(Array, 4, 7), L_Rho_actor = corr_cholesky_factor(4),
 		sigma_actor = as(Vector, asℝ₊, 4), z_block = as(Array, 4, 6), L_Rho_block = corr_cholesky_factor(4),
 		sigma_block = as(Vector, asℝ₊, 4)))
@@ -907,7 +907,7 @@ model {
 
 # ╔═╡ 86ce98f6-eb88-5cbc-9080-3a7cd1f45ce7
 begin
-	function (m::M14_4)(θ, ::Val{:instrument})
+	function logp14_6(m::M14_4, θ)
 		(; aW, aE, bEW, bQE, L_Rho, Sigma) = θ
 		L = Diagonal(Sigma) * L_Rho'
 		lp = logpdf(Normal(0, 0.2), aW) + logpdf(Normal(0, 0.2), aE) + logpdf(Normal(0, 0.5), bEW) +
@@ -919,7 +919,7 @@ begin
 		lp
 	end
 
-	m14_6 = θ -> m14_4(θ, Val(:instrument))
+	m14_6 = θ -> logp14_6(m14_4, θ)
 	t14_6 = as((aW = asℝ, aE = asℝ, bEW = asℝ, bQE = asℝ, L_Rho = corr_cholesky_factor(2),
 		Sigma = as(Vector, asℝ₊, 2)))
 end;
@@ -1032,7 +1032,7 @@ begin
 	end
 	m14_4x = M14_4(data14_4x.W, data14_4x.E, data14_4x.Q)
 	r14_4x = dhmc_sample(m14_4x, t14_4; rng = Xoshiro(1441))
-	r14_6x = dhmc_sample(θ -> m14_4x(θ, Val(:instrument)), t14_6; rng = Xoshiro(1461), init = init14_6)
+	r14_6x = dhmc_sample(θ -> logp14_6(m14_4x, θ), t14_6; rng = Xoshiro(1461), init = init14_6)
 	post14_6x = posterior_df(r14_6x)
 	add_corr!(post14_6x, "L_Rho", "Rho")
 end;
@@ -1485,7 +1485,7 @@ model {
 
 # ╔═╡ 377ce6c0-ac64-57b1-88af-bb9b7f12d025
 begin
-	function (m::M14_8)(θ, ::Val{:noncentered})
+	function logp14_8nc(m::M14_8, θ)
 		(; z, a, b, g, etasq, rhosq) = θ
 		C = cholesky(Symmetric(cov_GPL2(m.Dsq, etasq, rhosq, 0.01)); check = false)
 		issuccess(C) || return oftype(etasq, -Inf)		# numerically not positive definite: reject
@@ -1498,7 +1498,7 @@ begin
 		lp
 	end
 
-	m14_8nc = θ -> m14_8(θ, Val(:noncentered))
+	m14_8nc = θ -> logp14_8nc(m14_8, θ)
 	t14_8nc = as((z = as(Vector, 10), a = asℝ₊, b = asℝ₊, g = asℝ₊, etasq = asℝ₊, rhosq = asℝ₊))
 end;
 
@@ -1866,6 +1866,17 @@ md"""
 
 The Stan models of the CmdStan notebook against the DynamicHMC draws. Needs a CmdStan installation (see the README). m14.4x and m14.6x are m14.4 and m14.6 with the data of snippet 14.28. The diagonals of the correlation matrices are always 1, so their `z` is `NaN`.
 """
+
+# ╔═╡ 23b6fcdf-9dc4-4c10-8c5e-fb37c08ef02b
+# Set to true to fit the Stan models and compare them with the DynamicHMC results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 069dfe6f-a236-49ae-9911-22b16f37a1a1
+if compare_stan
+	using CmdStan
+end
 
 # ╔═╡ 1cae5836-d9ab-51bb-ad77-3970f35607ea
 stan14_1 = "
@@ -2236,17 +2247,6 @@ model {
 	B ~ multi_normal(a + bM * M + bG * G, cov_GPL1(Dmat, etasq, rhosq, 0.01));
 }
 ";
-
-# ╔═╡ 23b6fcdf-9dc4-4c10-8c5e-fb37c08ef02b
-# Set to true to fit the Stan models and compare them with the DynamicHMC results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 069dfe6f-a236-49ae-9911-22b16f37a1a1
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ b3497fa6-ee2c-578a-9736-aff068d60c1f
 if compare_stan
