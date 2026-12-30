@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# DynamicHMC.jl, TransformVariables.jl, support functions and data
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ ad2b33bb-0afd-5d68-9ad3-91222f9b832a
@@ -230,7 +230,7 @@ end
 
 # ╔═╡ 983b0461-a245-5670-a533-00072ae082a5
 md"""
-The Stan model `stan12_2` of the CmdStan notebook. Stan's `neg_binomial_2_log(eta, phi)` is `neg_binomial_2_log_lpmf(k, eta, phi)` from the support package:
+The Stan model `stan12_2` of the CmdStan notebook. Stan's `neg_binomial_2_log(eta, phi)` is `neg_binomial_2_log_lpmf(k, eta, phi)` from StatisticalRethinking.jl:
 
 ```stan
 data {
@@ -605,7 +605,7 @@ trolley_counts()
 
 # ╔═╡ 68baf081-e93e-5378-970a-8d180194b000
 md"""
-The Stan model `stan12_4` of the CmdStan notebook. Stan's `ordered[6] cutpoints` becomes `OrderedVector(6)` from the support package, and `ordered_logistic_lpmf` is its namesake in the support package:
+The Stan model `stan12_4` of the CmdStan notebook. Stan's `ordered[6] cutpoints` becomes `OrderedVector(6)` from StatisticalRethinking.jl, and `ordered_logistic_lpmf` is its namesake in StatisticalRethinking.jl:
 
 ```stan
 data {

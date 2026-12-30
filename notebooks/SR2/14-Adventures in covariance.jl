@@ -19,7 +19,7 @@ begin
 	import CausalInference
 
 	# DynamicHMC.jl, TransformVariables.jl, support functions and data
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ 4d831c8f-3312-56d9-8381-e829a220cfe9

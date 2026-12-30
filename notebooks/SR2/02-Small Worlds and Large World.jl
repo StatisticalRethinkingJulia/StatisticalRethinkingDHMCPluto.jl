@@ -30,7 +30,7 @@ begin
 	using Optim
 
 	# Support functions, data, DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end;
 
 # ╔═╡ d181a5c9-32f0-59ba-99b3-974d072a46b2

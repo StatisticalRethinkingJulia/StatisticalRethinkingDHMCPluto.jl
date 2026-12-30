@@ -26,7 +26,7 @@ begin
 	using GraphViz
 
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ d833d9e8-ea11-57ad-bc84-d5b0b8c8c571
@@ -58,7 +58,7 @@ md"""
 
 Each Stan model of the CmdStan notebook is directly followed by its DynamicHMC version. The `data` block becomes the fields of a struct, the `model` block its log density, and the `parameters` block a transformation: `asℝ` for an unconstrained parameter, `asℝ₊` for a positive one. Stan's `exponential(1)` is a rate; Julia's `Exponential` takes the scale, which is the same for a rate of 1.
 
-Many models of chapters 5 and 6 have the same form: an outcome, an intercept `a`, one slope per predictor, and `sigma`. They are written out here to show each model next to its Stan version. For your own models of this form, the support package has a shortcut, `Regression`. With it, m5.3 below would be:
+Many models of chapters 5 and 6 have the same form: an outcome, an intercept `a`, one slope per predictor, and `sigma`. They are written out here to show each model next to its Stan version. For your own models of this form, StatisticalRethinking.jl has a shortcut, `Regression`. With it, m5.3 below would be:
 
 ```julia
 m5_3 = Regression(D, (bA = A, bM = M), 0.2, 0.5)   # prior sds of a and of the slopes

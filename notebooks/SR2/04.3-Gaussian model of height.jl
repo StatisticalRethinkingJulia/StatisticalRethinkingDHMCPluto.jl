@@ -23,7 +23,7 @@ begin
 	using MonteCarloMeasurements: Particles
 
 	# Support functions, data, DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ 87179cf6-6541-58b0-8209-506c2b3f70f1

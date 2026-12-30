@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data, DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 	import StatsFuns: logsumexp
 end
 
@@ -140,7 +140,7 @@ begin
 end
 
 # ╔═╡ 13ed849e-3e05-5157-92e8-75af4ca16677
-md" `waic()` from StatisticalRethinkingDHMCPlutoSupport does the same, from a matrix with one row per draw. Its penalty divides by the number of draws, as R's `rethinking` does, so it differs slightly from the result above."
+md" `waic()` from StatisticalRethinking.jl does the same, from a matrix with one row per draw. Its penalty divides by the number of draws, as R's `rethinking` does, so it differs slightly from the result above."
 
 # ╔═╡ 24be2c4d-23f9-57ac-9761-7c8d5c63941f
 waic(logprob')
@@ -379,7 +379,7 @@ waic(ll6_7)
 md" #### Julia code snippet 7.26"
 
 # ╔═╡ 3efb9cde-3778-597f-b521-020c6be50423
-md" `compare_models()` from StatisticalRethinkingDHMCPlutoSupport lists the models from best to worst by WAIC (or PSIS), with standard errors (`SE`), differences with the best model (`dWAIC`), the standard errors of those differences (`dSE`), the penalties (`pWAIC`) and the Akaike weights, as R's `compare()` does."
+md" `compare_models()` from StatisticalRethinking.jl lists the models from best to worst by WAIC (or PSIS), with standard errors (`SE`), differences with the best model (`dWAIC`), the standard errors of those differences (`dSE`), the penalties (`pWAIC`) and the Akaike weights, as R's `compare()` does."
 
 # ╔═╡ 11da682c-a104-5e67-9c25-d8d098926c71
 compare_models("m6.6" => ll6_6, "m6.7" => ll6_7, "m6.8" => ll6_8)

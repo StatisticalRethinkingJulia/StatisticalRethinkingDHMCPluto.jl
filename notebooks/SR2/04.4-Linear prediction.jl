@@ -17,7 +17,7 @@ begin
     using LaTeXStrings
 
 	# Support functions, data, DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ e43995e3-97d4-5afc-82cf-53a323e6142a

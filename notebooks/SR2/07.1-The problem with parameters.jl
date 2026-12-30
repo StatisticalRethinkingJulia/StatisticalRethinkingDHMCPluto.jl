@@ -27,7 +27,7 @@ begin
 	using SplitApplyCombine
 	
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ 2efe6bf9-460c-506e-81f0-eb968a98e4e6
