@@ -1160,7 +1160,8 @@ begin
 		lp = logpdf(Normal(0, 1), a) + logpdf(Normal(0, 0.5), b) + logpdf(Beta(2, 2), k)
 		for i in eachindex(m.notes)
 			if m.RC[i] == 0				# cat known present/absent
-				lp += logpdf(Bernoulli(k), m.cat[i]) + poisson_log_lpmf(m.notes[i], a + b * m.cat[i])
+				# no argument check: in the warmup k can be so close to 1 that it is rounded to 1
+				lp += logpdf(Bernoulli(k; check_args = false), m.cat[i]) + poisson_log_lpmf(m.notes[i], a + b * m.cat[i])
 			else						# cat missing
 				lp += logaddexp(log(k) + poisson_log_lpmf(m.notes[i], a + b),
 					log1p(-k) + poisson_log_lpmf(m.notes[i], a))
