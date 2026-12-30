@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# DynamicHMC.jl, TransformVariables.jl, support functions and data
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ eae0b2e0-3b77-5010-91f6-1449da3c23ec
@@ -36,7 +36,7 @@ md"""
 Two things recur in the translations:
 
 * Stan's `x ~ bernoulli_logit(eta)` is `logpdf(BernoulliLogit(eta), x)`.
-* Distributions.jl has no binomial or Poisson distribution on the scale of the linear predictor. `logpdf(Binomial(n, logistic(eta)), k)` fails when `logistic(eta)` rounds to 1, which happens during warmup. StatisticalRethinkingDHMCPlutoSupport therefore has Stan's `binomial_logit_lpmf(k, n, eta)`, `poisson_log_lpmf(k, eta)` and `categorical_logit_lpmf(k, s)` (`s[k] - logsumexp(s)`).
+* Distributions.jl has no binomial or Poisson distribution on the scale of the linear predictor. `logpdf(Binomial(n, logistic(eta)), k)` fails when `logistic(eta)` rounds to 1, which happens during warmup. StatisticalRethinking.jl therefore has Stan's `binomial_logit_lpmf(k, n, eta)`, `poisson_log_lpmf(k, eta)` and `categorical_logit_lpmf(k, s)` (`s[k] - logsumexp(s)`).
 """
 
 # ╔═╡ a14880f4-12f9-5a36-84e4-af37cb675a2c
@@ -1287,7 +1287,7 @@ md" ### 11.3.1 - Predictors matched to outcomes."
 md" #### Julia code snippet 11.55"
 
 # ╔═╡ 2ffd4cfb-19d1-5a0d-8db6-4310673a1a50
-md" `softmax` comes with the support package (from StatsFuns.jl)."
+md" `softmax` comes with StatisticalRethinking.jl (from StatsFuns.jl)."
 
 # ╔═╡ f1280d36-19b3-5662-9eda-7dba0171b435
 begin

@@ -24,7 +24,7 @@ begin
 	using CausalInference
 
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ 0477fd0b-1d35-5f02-8d5a-bddeb071f2a3

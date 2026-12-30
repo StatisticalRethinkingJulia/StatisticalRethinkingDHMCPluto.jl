@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Project support libraries
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ b8507c89-141e-540d-a921-45e23c5e5edc
@@ -325,7 +325,7 @@ md" ### Not in the book: two generalized linear models with DynamicHMC."
 
 # ╔═╡ 1ecc7784-be44-500d-9189-7da004a4643f
 md"""
-Chapter 11 fits these models to real data. Here, to see the two links at work, a binomial model with a logit link and a Poisson model with a log link are fitted to simulated data. Each is shown as a Stan model, followed by its DynamicHMC model. `binomial_logit_lpmf` and `poisson_log_lpmf` from the support package are Stan's `binomial_logit` and `poisson_log`: the likelihood on the scale of the linear model, which avoids rounding a probability to 0 or 1.
+Chapter 11 fits these models to real data. Here, to see the two links at work, a binomial model with a logit link and a Poisson model with a log link are fitted to simulated data. Each is shown as a Stan model, followed by its DynamicHMC model. `binomial_logit_lpmf` and `poisson_log_lpmf` from StatisticalRethinking.jl are Stan's `binomial_logit` and `poisson_log`: the likelihood on the scale of the linear model, which avoids rounding a probability to 0 or 1.
 """
 
 # ╔═╡ 634b9b19-5226-552a-9948-c6903c7505ec

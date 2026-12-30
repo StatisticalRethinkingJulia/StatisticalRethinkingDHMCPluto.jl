@@ -21,7 +21,7 @@ programs themselves are run at the end of the notebook with
 `compare_with_stan`, to compare the posteriors. These cells only run when
 `compare_stan` is `true` (the environment variable `SRP_STAN=true`, or set it
 in its cell); only then is CmdStan.jl loaded (`using CmdStan`, which also
-loads the CmdStan extension of the support package). CmdStan.jl is not a
+loads StatisticalRethinking.jl's CmdStan extension). CmdStan.jl is not a
 dependency of this project: add it to your default environment to run them. The notebook ends with
 `stan_timing`, the elapsed times of both runs:
 
@@ -47,7 +47,7 @@ dependency of this project: add it to your default environment to run them. The 
 | `y ~ categorical_logit(s);` | `sum(k -> categorical_logit_lpmf(k, s), y)` |
 
 `binomial_logit_lpmf`, `poisson_log_lpmf` and `categorical_logit_lpmf` come with
-StatisticalRethinkingDHMCPlutoSupport. They work on the scale of the linear predictor, as Stan's functions do. Do not
+StatisticalRethinking.jl. They work on the scale of the linear predictor, as Stan's functions do. Do not
 use `logpdf(Binomial(n, logistic(eta)), k)` instead: during warmup `logistic(eta)` can
 round to exactly 1 and `Binomial` then throws an error.
 
@@ -106,7 +106,7 @@ notebook.
 
 Many models of chapters 5 and 6 differ only in their predictors and priors. The
 notebooks write each one out, next to its Stan version. For your own models of
-this form, the support package has a shortcut, `Regression`. Its predictors are
+this form, StatisticalRethinking.jl has a shortcut, `Regression`. Its predictors are
 a NamedTuple keyed by the name of their slope, and `transformation(m)` builds the
 matching transformation:
 

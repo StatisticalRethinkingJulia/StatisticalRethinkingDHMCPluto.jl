@@ -25,7 +25,7 @@ begin
 	# Stan specific
 	
 	# Project support libraries: DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ f0496e00-0efe-5987-a3e9-ea0615d35473

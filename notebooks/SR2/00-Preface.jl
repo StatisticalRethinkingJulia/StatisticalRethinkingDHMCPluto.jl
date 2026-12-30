@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data, DynamicHMC.jl and CmdStan.jl
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end;
 
 # ╔═╡ ff95fe54-e60f-5d19-8100-10f6e8ba6a47

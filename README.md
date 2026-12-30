@@ -10,7 +10,7 @@ StatisticalRethinkingDHMCPluto is a Julia project that uses Pluto notebooks for 
 
 The models are translations of the Stan models in [StatisticalRethinkingCmdStanPluto](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) to [DynamicHMC.jl](https://github.com/tpapp/DynamicHMC.jl). Each translated notebook shows the Stan model, its DynamicHMC version and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to DynamicHMC is described in [docs/Translation.md](docs/Translation.md).
 
-Support functions, the DynamicHMC helpers (`dhmc_sample`, `posterior_df`, `pointwise_loglik`, …) and the "rethinking" datasets come from [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl). Plots use (Cairo)Makie.jl; model comparison (PSIS and WAIC) uses PSIS.jl.
+Support functions, the DynamicHMC helpers (`dhmc_sample`, `posterior_df`, `pointwise_loglik`, …) and the "rethinking" datasets come from [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl); the functions for this sampler are an extension of it, which Julia loads when a notebook has `using StatisticalRethinking, DynamicHMC, TransformVariables`. Plots use (Cairo)Makie.jl; model comparison (PSIS and WAIC) uses PSIS.jl.
 
 ## Usage
 
@@ -21,7 +21,7 @@ The notebooks need:
 
 Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the DynamicHMC and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)). These cells only run when `compare_stan` is `true`: set it in the notebook's `compare_stan` cell, or start Julia (or Pluto) with the environment variable `SRP_STAN=true`. The default is `false`, so a normal run needs neither CmdStan.jl nor a CmdStan installation.
 
-1. Clone this project into `~/.julia/dev` and install its dependencies, including the registered [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl):
+1. Clone this project into `~/.julia/dev` and install its dependencies:
 
 ```
 $ cd ~/.julia/dev
@@ -46,20 +46,20 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
 
-To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+To work on StatisticalRethinking.jl itself, clone it next to this project and use your clone instead of the registered version:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl.git StatisticalRethinkingDHMCPlutoSupport
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl.git StatisticalRethinking
 $ cd StatisticalRethinkingDHMCPluto
-$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinkingDHMCPlutoSupport")'
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinking")'
 ```
 
-`Pkg.free("StatisticalRethinkingDHMCPlutoSupport")` goes back to the registered version.
+`Pkg.free("StatisticalRethinking")` goes back to the registered version.
 
 ## Usage details
 
-The "rethinking" data files the notebooks use are stored in [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and can be accessed via `sr_datadir(...)`, which StatisticalRethinkingDHMCPlutoSupport re-exports.
+The "rethinking" data files the notebooks use are stored in [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and can be accessed via `sr_datadir(...)`.
 
 ## Notebooks
 

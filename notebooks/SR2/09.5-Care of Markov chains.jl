@@ -13,7 +13,7 @@ Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingDHMCPluto"))
 # ╔═╡ a3d89ee7-d27d-58d7-9fb4-38fd9ca19be4
 begin
 	using CairoMakie
-	using StatisticalRethinkingDHMCPlutoSupport
+	using StatisticalRethinking, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ 6726267e-3dcb-5d78-9a26-54750a89c357
